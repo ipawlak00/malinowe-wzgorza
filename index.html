@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1">
+<title>Malinowe Wzgórza – symulator życia</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/style.css">
+<script type="importmap">
+{ "imports": {
+  "three": "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js",
+  "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"
+} }
+</script>
+</head>
+<body>
+<div id="view"></div>
+<div id="bubbles"></div>
+
+<!-- HUD -->
+<div id="hud">
+  <div id="topbar">
+    <div class="tb-left"><span class="logo">🍓 Malinowe Wzgórza</span></div>
+    <div class="tb-mid">
+      <div class="clockbox"><b id="clock">10:00</b><small id="day">Niedziela</small></div>
+      <div class="speed"><button data-speed="0" title="Pauza (P)">⏸</button><button data-speed="1" title="Normalnie (1)">▶</button><button data-speed="2" title="Szybko (2)">⏩</button><button data-speed="3" title="Bardzo szybko (3)">⏭</button></div>
+      <div class="moneybox">💰 <b id="money">0 zł</b></div>
+    </div>
+    <div class="tb-right"><button id="bPhoto" title="Zdjęcie">📸</button><button id="bMute" title="Dźwięk">🔊</button><button id="bSave" title="Zapisz">💾</button><button id="bHelp" title="Pomoc">❓</button></div>
+  </div>
+  <div id="actionQ"><span id="actLabel"></span><div class="pbar"><i id="actProg"></i></div><button id="actCancel" title="Przerwij">✖</button></div>
+  <div id="dateBox"></div>
+  <div id="sim">
+    <div class="portrait"><div id="mood">🙂</div><div><div id="pname">Izabela</div><small id="pjob"></small><div class="pbar mood"><i id="moodBar"></i></div></div></div>
+    <div id="needs"></div>
+    <div id="moodlets"></div>
+  </div>
+  <div id="menubar">
+    <button id="bCAS"><span>👗</span>Wygląd</button>
+    <button id="bBuild"><span>🔨</span>Budowa</button>
+    <button id="bRel"><span>❤️</span>Związki</button>
+    <button id="bJob"><span>💼</span>Kariera</button>
+    <button id="bPhone"><span>📱</span>Telefon</button>
+    <button id="bMap"><span>🗺️</span>Mapa</button>
+    <button id="bCam"><span>🎥</span>Kamera</button>
+  </div>
+  <div id="touch">
+    <button data-key="ArrowUp">▲</button><button data-key="ArrowLeft">◀</button><button data-key="ArrowDown">▼</button><button data-key="ArrowRight">▶</button>
+  </div>
+</div>
+<div id="notes"></div>
+<div id="objMenu"></div>
+
+<div id="social">
+  <div class="shead"><div id="socHead"></div><button id="socClose" title="Zakończ rozmowę">✖</button></div>
+  <div id="socTabs"></div>
+  <div id="socList"></div>
+  <div id="chatLog"></div>
+  <form id="chatForm"><input id="chatIn" placeholder="Napisz coś do tej osoby…" autocomplete="off" maxlength="140"><button>➤</button></form>
+</div>
+
+<div id="buildPanel"></div>
+<div id="cas"><div id="casPanel"></div></div>
+<div id="modal"></div>
+<div id="mini"></div>
+<div id="fade"></div>
+<div id="confetti"></div>
+
+<div id="startChoice">
+  <div class="mbox">
+    <h2>Jak zaczynasz życie w Malinowych Wzgórzach?</h2>
+    <div class="choices">
+      <button data-start="starter"><span>🏡</span><b>Gotowy, urządzony domek</b><small>Nowoczesne wnętrze w trendach 2026 (szałwia, trawertyn, bouclé). 9 000 zł na start.</small></button>
+      <button data-start="empty"><span>🏗️</span><b>Pusta działka</b><small>Zbuduj i urządź wszystko sama. 42 000 zł na start.</small></button>
+    </div>
+  </div>
+</div>
+
+<div id="title" class="on">
+  <div class="tbox">
+    <div class="tlogo">🍓</div>
+    <h1>Malinowe Wzgórza</h1>
+    <p>Symulator życia · Izabela przeprowadza się do miasteczka z kotami Peją i Kocinem</p>
+    <div class="tbtns"><button id="tContinue" class="btn primary">▶ Kontynuuj</button><button id="tNew" class="btn">✨ Nowa gra</button></div>
+    <p class="dim">Strzałki / WASD – chodzenie · V – kamera z góry / 3. osoba · klik – interakcje</p>
+  </div>
+</div>
+<noscript>Ta gra wymaga JavaScriptu.</noscript>
+<script type="module" src="js/main.js"></script>
+</body>
+</html>

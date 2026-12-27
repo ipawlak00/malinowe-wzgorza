@@ -3,7 +3,7 @@ import { G, bus, hour, clamp, rand, pick, fmtMoney } from './state.js';
 import { initWorld, updateWorld, setWallsDown, world, LOT, canMoveTo, objects, serializeLot, loadLot, inLot, cellOf, W, H, walls, floors } from './world.js';
 import { buildTown, PLACES, HOMES, placeAt } from './town.js';
 import { loadAvatars } from './avatar.js';
-import { Player, NPC, spawnNPCs, spawnCats, updateNPCs, updateCats, objectActions } from './sim.js';
+import { Player, NPC, spawnNPCs, spawnCats, updateNPCs, updateCats, objectActions, spawnStrays, updateStrays } from './sim.js';
 import { openSocial, endSocial, tickDate, tickFamily, updateKids, Kid, catActions, kidActions } from './social.js';
 import { tickWork } from './work.js';
 import { initBuild, buildPointer, rotateGhost, cancelBuild, undo, B, renderPanel, showBuildHelpers, setTool } from './build.js';
@@ -146,7 +146,7 @@ function pickAt(e) {
   mouse.set(((e.clientX - r.left) / r.width) * 2 - 1, -((e.clientY - r.top) / r.height) * 2 + 1);
   ray.setFromCamera(mouse, camera); ray.far = 300;
   const targets = [];
-  G.npcs.forEach(n => !n.hidden && targets.push(n.h.root)); G.cats.forEach(c => targets.push(c.model.root));
+  G.npcs.forEach(n => !n.hidden && targets.push(n.h.root)); G.cats.forEach(c => targets.push(c.model.root)); (G.strays || []).forEach(c => c.model.root.visible && targets.push(c.model.root));
   G.kids.forEach(k => targets.push(k.babyMesh || k.h.root));
   const hits = ray.intersectObjects([...targets, world.objGroup], true);
   for (const h of hits) { const ent = h.object.userData.ent; if (ent) return { ent, point: h.point }; }
@@ -327,7 +327,7 @@ function loadSave() { try { const s = localStorage.getItem(SAVE_KEY); return s ?
 // ---------- start ----------
 function startWorld() {
   initRenderer(); initWorld(scene); buildTown(scene); initBuild(scene);
-  spawnNPCs(); spawnCats();
+  spawnNPCs(); spawnCats(); spawnStrays();
   G.minutes = 6 * 1440 + 10 * 60;
   G.player = new Player(IZABELA_LOOK, 'Izabela'); G.player.setPos(23, 38);
   initHUD(); initSocialPanel(); initInput();
@@ -341,6 +341,7 @@ function applySave(d) {
   P.look = d.player.look; P.build(); P.setPos(d.player.pos.x, d.player.pos.z);
   loadLot(d.lot); updateWorld();
   for (const s of d.npcs) { const n = G.npcs.find(x => x.id === s.id); if (n) { Object.assign(n.rel, s.rel); n.livesWithPlayer = s.livesWithPlayer; } }
+  for (const a of G.flags.adopted || []) { const i = G.strays.findIndex(x => x.name === a.name); if (i >= 0) { const c = G.strays[i]; c.stray = false; G.strays.splice(i, 1); G.cats.push(c); } }
   for (const s of d.cats || []) { const c = G.cats.find(x => x.name === s.name); if (c) { Object.assign(c.needs, s.needs); c.affection = s.affection; } }
   for (const s of d.kids || []) { const k = new Kid(s.name, s.gender, s.look, s.born); Object.assign(k.needs, s.needs); k.affection = s.affection; k.pos = { x: 23, z: 26 }; const crib = objects.find(o => o.id === 'crib' && !o.baby); if (crib && k.stage === 'baby') { crib.baby = k; k.crib = crib; k.pos = { x: crib.cx, z: crib.cz }; k.y = .46; } G.kids.push(k); }
   G.cats.forEach((c, i) => { c.pos = { x: 21 + i * 2, z: 27 }; });
@@ -403,7 +404,7 @@ function loop() {
   if (P.manual) { P.h.root.position.set(P.pos.x, 0, P.pos.z); }
   P.render(dt);
   if (P.manual) { /* pose walk handled */ }
-  updateNPCs(dt, dm, simDt); updateCats(dt, dm, simDt); updateKids(dt, simDt);
+  updateNPCs(dt, dm, simDt); updateCats(dt, dm, simDt); updateStrays(dt, dm, simDt); updateKids(dt, simDt);
   // koniec rozmowy gdy oddalona
   if (G.socialTarget && P.dist(G.socialTarget) > 7 && !P.path) endSocial();
   buildCamControl(dt);

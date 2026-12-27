@@ -1,12 +1,13 @@
 import * as THREE from 'three';
 import { Kit, MATS, texMat } from './kit.js';
+import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { artTex, screenTex, clothTex, labelTex } from './textures.js';
 
 // Kategorie katalogu
 export const FCATS = [
   ['seat', '🛋️ Wypoczynek'], ['table', '🪑 Stoły i biurka'], ['bed', '🛏️ Sypialnia'], ['kitchen', '🍳 Kuchnia'],
   ['bath', '🛁 Łazienka'], ['tech', '💻 Elektronika'], ['deco', '🪴 Dekoracje'], ['light', '💡 Oświetlenie'],
-  ['hobby', '🎸 Hobby'], ['cat', '🐈‍⬛ Dla kotów'], ['kids', '🍼 Dziecko'],
+  ['hobby', '🎸 Hobby'], ['cat', '🐈‍⬛ Dla kotów'], ['kids', '🍼 Dziecko'], ['premium', '✨ Premium 3D'],
 ];
 
 const WOOD = '#b98a5a', WALNUT = '#6a4630', OAK = '#d4b083', BLACK = '#1d1d1f', WHITE = '#f3f1ec', BRASS = '#c9a24a', CHROME = '#cfd3d6';
@@ -184,6 +185,49 @@ export const FURNITURE = [
   { id: 'litter', name: 'Kuweta z pokrywą', cat: 'cat', price: 160, w: 1, d: 1, colors: ['#ece5d8', '#a9b99a', '#8a8c90'], acts: ['cleanLitter'], catSpot: 'litter',
     b(k, c) { k.rbox(.6, .25, .45, .08, c, 0, 0, 0); k.hemi(.3, c, 0, .25, 0, 1, .7, .75); k.cyl(.1, .1, .02, '#333', 0, .3, .21, 14, Math.PI / 2); } },
 
+  { id: 'catTunnel', name: 'Szeleszczący tunel dla kota', cat: 'cat', price: 90, w: 1, d: 2, colors: ['#a9b99a', '#f0c4cc', '#2a4d9b', '#f3e3a0'], catSpot: 'play', acts: ['playCats'],
+    b(k, c) { k.cyl(.22, .22, 1.7, c, 0, .22, 0, 18, Math.PI / 2); for (let i = 0; i < 6; i++) k.torus(.225, .012, '#ffffff', 0, .22, -.75 + i * .3); k.cyl(.17, .17, 1.72, '#2a2420', 0, .22, 0, 18, Math.PI / 2); } },
+  { id: 'catWheel', name: 'Kołowrotek do biegania dla kota', cat: 'cat', price: 690, w: 1, d: 1, colors: [OAK, WHITE, '#a9b99a'], catSpot: 'play', acts: ['playCats'],
+    b(k, c) { k.slab(.7, .05, .45, c, 0, 0, 0); k.torus(.42, .05, c, 0, .5, 0); k.torus(.42, .05, c, 0, .5, .3); k.cyl(.39, .39, .3, '#d9cdb8', 0, .5, .15, 24, Math.PI / 2); k.box(.05, .5, .05, c, -.3, .25, .35); k.box(.05, .5, .05, c, .3, .25, .35); } },
+  { id: 'catShelves', name: 'Ścienne półki-schodki dla kota', cat: 'cat', price: 260, w: 1, d: 1, colors: [OAK, WALNUT, WHITE], catSpot: 'sleep', wall: true,
+    b(k, c) { for (let i = 0; i < 4; i++) k.slab(.42, .04, .3, c, (i % 2 ? .18 : -.18), .5 + i * .38, -.32); k.cyl(.12, .12, .02, '#ece5d8', .18, 1.72, -.32, 14); } },
+  { id: 'catHammock', name: 'Hamak dla kota', cat: 'cat', price: 180, w: 1, d: 1, colors: ['#ece5d8', '#c0643f', '#a9b99a'], catSpot: 'sleep',
+    b(k, c) { for (const x of [-.28, .28]) for (const z of [-.2, .2]) k.cyl(.02, .02, .55, OAK, x, .27, z, 8); k.hemi(.32, c, 0, .56, 0, 1.1, .35, .8, Math.PI); } },
+  { id: 'catCastle', name: 'Kartonowy zamek dla kotów', cat: 'cat', price: 120, w: 1, d: 1, colors: ['#c9a87a', '#f0c4cc', '#ece5d8'], catSpot: 'sleep',
+    b(k, c) { k.slab(.6, .45, .5, c, 0, 0, 0); k.slab(.3, .3, .3, c, .12, .45, -.05); k.cone(.22, .25, '#c0643f', .12, .88, -.05, 4); k.cyl(.1, .1, .02, '#3a2a1e', 0, .18, .25, 16, Math.PI / 2); k.cyl(.06, .06, .02, '#3a2a1e', .12, .6, .1, 12, Math.PI / 2); } },
+  { id: 'catFountain', name: 'Poidełko-fontanna', cat: 'cat', price: 150, w: 1, d: 1, colors: ['#ece5d8', '#a8e0c8', '#f0c4cc'], catSpot: 'play', walk: true,
+    b(k, c) { k.lathe([[0, 0], [.18, 0], [.2, .12], [0, .12]], c, 0, 0, 0); k.cyl(.16, .16, .02, '#9cc6ea', 0, .12, 0, 18); k.cyl(.03, .03, .1, '#9cc6ea', 0, .16, 0, 8); } },
+  { id: 'scratcher', name: 'Drapak kartonowy „fala”', cat: 'cat', price: 70, w: 1, d: 1, colors: ['#c9a87a', '#a9b99a'], catSpot: 'play', walk: true,
+    b(k, c) { for (let i = 0; i < 8; i++) k.slab(.08, .1 + Math.sin(i / 7 * Math.PI) * .12, .35, c, -.28 + i * .08, 0, 0); } },
+  { id: 'toyPile', name: 'Kosz kocich zabawek (myszki, piłeczki, piórka)', cat: 'cat', price: 80, w: 1, d: 1, colors: ['#c9a87a', '#ece5d8'], catSpot: 'play', walk: true, acts: ['playCats'],
+    b(k, c) { k.cyl(.2, .17, .2, c, 0, .1, 0, 14); k.sph(.05, '#c8102e', -.05, .22, 0); k.sph(.045, '#f3e3a0', .06, .23, .04); k.sph(.04, '#2a4d9b', .02, .24, -.07); k.cone(.02, .25, '#e05a7a', .0, .35, .0, 6); k.sph(.05, '#8a8c90', .3, .03, .2, 1.4, .8, .9); k.sph(.03, '#e8a0a8', .36, .05, .2); } },
+  { id: 'catGrass', name: 'Kocia trawa w doniczce', cat: 'cat', price: 30, w: 1, d: 1, colors: ['#ece5d8', '#c0643f'], catSpot: 'play', walk: true,
+    b(k, c) { k.cyl(.12, .1, .14, c, 0, .07, 0, 12); for (let i = 0; i < 14; i++) { const a = i / 14 * Math.PI * 2; k.box(.012, .22, .012, '#6fae3a', Math.cos(a) * .06, .25, Math.sin(a) * .06, Math.sin(a) * .25, 0, Math.cos(a) * .25); } } },
+  { id: 'laserToy', name: 'Automatyczna zabawka laserowa', cat: 'cat', price: 110, w: 1, d: 1, colors: [WHITE, BLACK], catSpot: 'play', walk: true, acts: ['playCats'],
+    b(k, c) { k.cyl(.1, .12, .1, c, 0, .05, 0, 16); k.sph(.07, '#1d1d1f', 0, .12, 0); k.sph(.012, '#ff2a2a', 0, .15, .06); } },
+  { id: 'catSofa', name: 'Mini sofa welurowa dla kota', cat: 'cat', price: 240, w: 1, d: 1, colors: ['#f0c4cc', '#a9b99a', '#f3e3a0', '#2a4d9b'], catSpot: 'sleep',
+    b(k, c) { k.rbox(.62, .18, .45, .06, c, 0, .06, 0); k.rbox(.62, .3, .1, .05, c, 0, .06, -.18); k.rbox(.1, .22, .45, .04, c, -.28, .06, 0); k.rbox(.1, .22, .45, .04, c, .28, .06, 0); for (const x of [-.25, .25]) for (const z of [-.18, .18]) k.cyl(.02, .015, .06, OAK, x, .03, z, 6); } },
+  { id: 'catStatue', name: 'Pomnik Kota – Kocia Kraina', cat: 'cat', price: 2500, w: 2, d: 2, colors: ['#c9a24a', '#9aa0a6'], town: true,
+    b(k, c) { k.slab(1.6, .5, 1.6, '#d8d2c4', 0, 0, 0); k.sph(.45, c, 0, .95, 0, 1, 1.1, 1.3); k.sph(.3, c, 0, 1.6, .3); k.cone(.11, .25, c, .16, 1.88, .3, 4); k.cone(.11, .25, c, -.16, 1.88, .3, 4); k.torus(.35, .07, c, .35, .7, -.4, Math.PI / 2, 0, 0, Math.PI); } },
+  // ---------- PREMIUM: fotorealistyczne modele 3D (Poly Haven, CC0) ----------
+  { id: 'phLounge', name: 'Fotel mid-century obrotowy, skóra koniakowa', cat: 'premium', price: 2900, w: 1, d: 1, model: 'mid_century_lounge_chair', acts: ['sit', 'read'], seat: .45 },
+  { id: 'phArmLeather', name: 'Fotel skórzany na dębowej ramie', cat: 'premium', price: 2100, w: 1, d: 1, model: 'modern_arm_chair_01', acts: ['sit', 'watch'], seat: .45 },
+  { id: 'phOttoman', name: 'Puf skórzany pikowany', cat: 'premium', price: 690, w: 1, d: 1, model: 'Ottoman_01', acts: ['sit'], seat: .42 },
+  { id: 'phCoffeeConcrete', name: 'Stolik kawowy beton + dąb', cat: 'premium', price: 1250, w: 2, d: 1, model: 'modern_coffee_table_01' },
+  { id: 'phCoffeeMarble', name: 'Stolik marmurowy na chromowanych nogach', cat: 'premium', price: 980, w: 1, d: 1, model: 'coffee_table_round_01' },
+  { id: 'phSideOak', name: 'Stolik boczny dębowy z półką', cat: 'premium', price: 420, w: 1, d: 1, model: 'side_table_01' },
+  { id: 'phDiningChair', name: 'Krzesło pikowane, skóra', cat: 'premium', price: 640, w: 1, d: 1, model: 'dining_chair_02', acts: ['sit'], seat: .48 },
+  { id: 'phPlant', name: 'Alokazja w terakotowej donicy', cat: 'premium', price: 190, w: 1, d: 1, model: 'potted_plant_02' },
+  { id: 'phAloe', name: 'Aloes w betonowej donicy', cat: 'premium', price: 90, w: 1, d: 1, model: 'potted_plant_04' },
+  { id: 'phLampArm', name: 'Lampa kreślarska pomarańczowa', cat: 'premium', price: 380, w: 1, d: 1, model: 'desk_lamp_arm_01', light: true, mmax: 1.6 },
+  { id: 'phRetroTV', name: 'Telewizor retro z lat 80.', cat: 'premium', price: 890, w: 1, d: 1, model: 'television_02', acts: ['watchTV', 'gameConsole'] },
+  { id: 'phShelfSteel', name: 'Regał industrialny stal + dąb', cat: 'premium', price: 760, w: 1, d: 1, model: 'steel_frame_shelves_01', acts: ['read'] },
+  { id: 'phCubeShelf', name: 'Regał kubiki z koszami', cat: 'premium', price: 840, w: 1, d: 1, model: 'wooden_display_shelves_01', acts: ['read'] },
+  { id: 'phMediaCab', name: 'Komoda ryflowana orzech (mid-century)', cat: 'premium', price: 1890, w: 2, d: 1, model: 'modern_wooden_cabinet', acts: ['dress'] },
+  { id: 'phDrawer', name: 'Regał-komoda w stylu loft', cat: 'premium', price: 990, w: 1, d: 1, model: 'drawer_cabinet', acts: ['dress'] },
+  { id: 'phVase', name: 'Wazon ceramiczny biały', cat: 'premium', price: 120, w: 1, d: 1, model: 'ceramic_vase_01', mmax: 2 },
+  { id: 'phUkulele', name: 'Ukulele', cat: 'premium', price: 350, w: 1, d: 1, model: 'Ukulele_01', acts: ['playGuitar'], mmax: 1.3 },
+  { id: 'phMirror', name: 'Lustro łukowe w złotej ramie', cat: 'premium', price: 740, w: 1, d: 1, model: 'ornate_mirror_01', acts: ['mirror'], wall: true, mmax: 1.2 },
   // ---------- DZIECKO ----------
   { id: 'crib', name: 'Łóżeczko dziecięce', cat: 'kids', price: 650, w: 1, d: 2, colors: [WHITE, OAK, '#a9b99a', '#f0c4cc'], acts: ['babyCare'],
     b(k, c) { k.slab(.75, .05, 1.3, c, 0, .35, 0); for (let i = 0; i < 9; i++) { k.cyl(.012, .012, .5, c, .36, .6, -.6 + i * .15, 5); k.cyl(.012, .012, .5, c, -.36, .6, -.6 + i * .15, 5); } k.slab(.75, .04, .04, c, 0, .85, .63); k.slab(.75, .04, .04, c, 0, .85, -.63); k.slab(.75, .04, 1.3, c, 0, .85, 0); legs4(k, .7, 1.25, .35, c, .025, .03); k.box(.7, .08, 1.25, '#fff', 0, .42, 0); } },
@@ -194,8 +238,35 @@ export const FURN = Object.fromEntries(FURNITURE.map(f => [f.id, f]));
 
 // Budowanie modelu mebla
 const fcache = new Map();
+const gltfL = new GLTFLoader(); const mcache = new Map();
+export function loadModel(name) {
+  if (!mcache.has(name)) mcache.set(name, gltfL.loadAsync(`assets/ph/${name}/${name}_1k.gltf`).then(g => {
+    g.scene.traverse(o => { if (o.isMesh) { o.castShadow = true; o.receiveShadow = true; o.userData.shared = true; } });
+    return g.scene;
+  }).catch(e => { console.warn('model', name, e); return null; }));
+  return mcache.get(name);
+}
+function modelFurniture(def) {
+  const g = new THREE.Group();
+  const k = new Kit(); k.rbox(def.w * .8, .5, def.d * .8, .08, '#d8d2c4', 0, 0, def.wall ? -.4 : 0); const ph = k.build(); g.add(ph); // placeholder
+  loadModel(def.model).then(sc => {
+    if (!sc) return;
+    const m = sc.clone(); m.rotation.y = def.mrot || 0; m.updateMatrixWorld(true);
+    const box = new THREE.Box3().setFromObject(m), size = box.getSize(new THREE.Vector3());
+    let sc2 = Math.min(def.w * .94 / size.x, def.d * .94 / (def.wall ? size.z * 4 : size.z), def.mmax ?? 1.15);
+    m.scale.setScalar(sc2); m.updateMatrixWorld(true);
+    const b2 = new THREE.Box3().setFromObject(m), c2 = b2.getCenter(new THREE.Vector3());
+    m.position.set(-c2.x, -b2.min.y + (def.wall ? 1.0 : 0), def.wall ? -.5 - b2.min.z + .01 : -c2.z);
+    const ent = g.userData.ent;
+    g.remove(ph); ph.traverse(o => o.geometry?.dispose?.());
+    m.traverse(o => { o.userData.ent = ent; if (o.isMesh) o.userData.shared = true; });
+    g.add(m);
+  });
+  return g;
+}
 export function buildFurniture(id, color) {
   const def = FURN[id];
+  if (def.model) { const g = modelFurniture(def); if (def.light) g.userData.light = true; return g; }
   const c = color ?? def.colors?.[0] ?? '#999';
   const k = new Kit();
   def.b(k, c);

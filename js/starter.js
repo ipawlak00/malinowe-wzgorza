@@ -37,25 +37,25 @@ function houseModern() {
   for (const j of [21, 23, 26]) K('v', 32, j, 'window'); K('v', 12, 27, 'window');
   // sypialnia
   O('bedDouble', 15, 14, 0, '#a9b99a'); O('nightstand', 14, 14, 0, '#6a4630'); O('nightstand', 17, 14, 0, '#6a4630');
-  O('lampTable', 13, 14, 0, '#c0643f'); O('dresserFluted', 18, 14, 0, '#6a4630'); O('art', 15, 14, 0, '0');
+  O('phLampArm', 13, 14, 0); O('phMediaCab', 18, 14, 0); O('art', 15, 14, 0, '0');
   O('wardrobe', 12, 19, 1, '#d4b083'); O('mirrorArch', 19, 17, 3, '#c9a24a'); O('rugRound', 14, 18, 0, '#ece5d8'); O('catBed', 12, 21, 0, '#c0643f');
   // łazienka
-  O('toilet', 20, 14, 0); O('vanity', 21, 14, 0, '#d4b083'); O('monstera', 24, 14, 0, '#ece5d8'); O('shower', 25, 14, 0, '#3f7a5c');
+  O('toilet', 20, 14, 0); O('vanity', 21, 14, 0, '#d4b083'); O('phAloe', 24, 14, 0); O('shower', 25, 14, 0, '#3f7a5c');
   O('bathtub', 20, 17, 1, '#f3f1ec'); O('litter', 25, 19, 3, '#a9b99a');
   // kuchnia
   O('fridgeRetro', 26, 14, 0, '#a8e0c8'); O('counter', 27, 14, 0, '#a9b99a'); O('stove', 28, 14, 0, '#1d1d1f'); O('sink', 29, 14, 0, '#a9b99a');
   O('counter', 30, 14, 0, '#a9b99a'); O('coffeeMachine', 31, 14, 0, '#f3e3a0');
   O('island', 28, 17, 2, '#a9b99a'); O('stool', 28, 18, 2, '#a47864'); O('stool', 29, 18, 2, '#a47864');
   // jadalnia
-  O('dinWalnut', 27, 22, 0, '#6a4630'); O('chairDining', 26, 22, 1, '#ece5d8'); O('chairDining', 26, 23, 1, '#ece5d8');
-  O('chairDining', 29, 22, 3, '#ece5d8'); O('chairDining', 29, 23, 3, '#ece5d8'); O('lampPaper', 31, 21);
+  O('dinWalnut', 27, 22, 0, '#6a4630'); O('phDiningChair', 26, 22, 1); O('phDiningChair', 26, 23, 1);
+  O('phDiningChair', 29, 22, 3); O('phDiningChair', 29, 23, 3); O('lampPaper', 31, 21);
   O('catBowls', 24, 20, 0, '#f0c4cc'); O('catTree', 31, 24, 0, '#ece5d8');
   // salon
-  O('tv', 12, 24, 1, '#6a4630'); O('rugChecker', 13, 23, 1, '#a9b99a'); O('coffeeTrav', 14, 24, 1); O('sofaBoucle', 16, 23, 3, '#ece5d8');
-  O('lampArc', 17, 22, 2, '#c9a24a'); O('armShell', 15, 27, 1, '#f3e3a0'); O('monstera', 12, 29, 0, '#c0643f');
+  O('tv', 12, 24, 1, '#6a4630'); O('rugChecker', 13, 23, 1, '#a9b99a'); O('phCoffeeConcrete', 14, 24, 1); O('sofaBoucle', 16, 23, 3, '#ece5d8');
+  O('lampArc', 17, 22, 2, '#c9a24a'); O('phLounge', 15, 27, 1); O('phPlant', 12, 29, 0);
   O('shelfBooks', 18, 29, 2, '#d4b083'); O('fiddle', 21, 29, 0, '#1d1d1f'); O('turntable', 20, 22, 0, '#6a4630');
   O('yogaMat', 23, 26, 1, '#b8a6d9'); O('guitar', 27, 29, 0); O('pcDesk', 29, 29, 2, '#f3f1ec'); O('officeChair', 29, 28, 2, '#ece5d8');
-  O('olive', 31, 29, 0, '#ece5d8'); O('pampas', 31, 26, 0);
+  O('phShelfSteel', 31, 29, 2); O('pampas', 31, 26, 0);
 }
 
 function houseStudio() {
@@ -79,10 +79,10 @@ function houseStudio() {
   O('bedDouble', 27, 18, 0, '#f0c4cc'); O('nightstand', 26, 18, 0, '#f3f1ec'); O('nightstand', 29, 18, 0, '#f3f1ec'); O('lampMushroom', 29, 21, 0, '#f0c4cc');
   O('wardrobe', 29, 22, 3, '#f3f1ec'); O('art', 27, 18, 0, '2'); O('catBed', 26, 22, 0, '#f0c4cc');
   // salon
-  O('sofaVelvet', 14, 25, 0, '#a9b99a'); O('coffeeRound', 15, 27, 0); O('tv', 15, 29, 2, '#f3f1ec'); O('rugWavy', 17, 26, 0, '#f3e3a0');
-  O('catTree', 14, 29, 0, '#ece5d8'); O('monstera', 14, 23, 0, '#ece5d8'); O('lampArc', 17, 25, 0, '#c9a24a');
-  O('pcDesk', 25, 29, 2, '#f3f1ec'); O('officeChair', 25, 28, 2, '#f0c4cc'); O('catTree', 29, 29, 0, '#f0c4cc'); O('pouf', 28, 26, 0, '#ece5d8');
-  O('guitar', 29, 26, 0); O('pampas', 20, 29, 0); O('mirrorWavy', 24, 29, 2, '#c9a24a');
+  O('sofaVelvet', 14, 25, 0, '#a9b99a'); O('phCoffeeMarble', 15, 27, 0); O('tv', 15, 29, 2, '#f3f1ec'); O('rugWavy', 17, 26, 0, '#f3e3a0');
+  O('catTree', 14, 29, 0, '#ece5d8'); O('phPlant', 14, 23, 0); O('lampArc', 17, 25, 0, '#c9a24a');
+  O('pcDesk', 25, 29, 2, '#f3f1ec'); O('officeChair', 25, 28, 2, '#f0c4cc'); O('catTree', 29, 29, 0, '#f0c4cc'); O('phOttoman', 28, 26, 0);
+  O('guitar', 29, 26, 0); O('phCubeShelf', 20, 29, 2); O('mirrorWavy', 24, 29, 2, '#c9a24a');
 }
 
 function houseFamily() {
@@ -99,8 +99,8 @@ function houseFamily() {
   K('h', 13, 12, 'window'); K('h', 22, 12, 'window'); K('h', 29, 12, 'window'); K('h', 33, 12, 'window'); K('v', 10, 15, 'window'); K('v', 36, 16, 'window');
   for (const i of [12, 15, 18, 27, 30, 33]) K('h', i, 32, 'window'); K('v', 10, 29, 'window'); K('v', 36, 30, 'window');
   // sypialnia
-  O('bedDouble', 13, 12, 0, '#ece5d8'); O('nightstand', 12, 12, 0, '#6a4630'); O('nightstand', 15, 12, 0, '#6a4630'); O('lampTable', 16, 12, 0, '#ece5d8');
-  O('wardrobe', 17, 12, 0, '#d4b083'); O('dresserFluted', 10, 16, 1, '#6a4630'); O('mirrorArch', 18, 16, 3, '#c9a24a'); O('art', 13, 12, 0, '1');
+  O('bedDouble', 13, 12, 0, '#ece5d8'); O('phSideOak', 12, 12, 0); O('phSideOak', 15, 12, 0); O('lampTable', 16, 12, 0, '#ece5d8');
+  O('wardrobe', 17, 12, 0, '#d4b083'); O('phMediaCab', 10, 16, 1); O('mirrorArch', 18, 16, 3, '#c9a24a'); O('art', 13, 12, 0, '1');
   O('rugRound', 13, 16, 0, '#ece5d8'); O('catBed', 10, 19, 0, '#a9b99a');
   // pokój dziecka / gościnny
   O('bedSingle', 19, 12, 0, '#f3f1ec'); O('toyBox', 22, 12, 0); O('crib', 24, 12, 0, '#f3f1ec'); O('lampMushroom', 20, 12, 0, '#f3e3a0');
@@ -108,7 +108,7 @@ function houseFamily() {
   // łazienka
   O('toilet', 26, 12, 0); O('vanity', 27, 12, 0, '#6a4630'); O('bathtub', 29, 12, 0, '#f3f1ec'); O('shower', 26, 16, 1, '#3f7a5c'); O('litter', 30, 17, 3, '#ece5d8');
   // gabinet
-  O('pcDesk', 32, 12, 0, '#f3f1ec'); O('officeChair', 32, 13, 0, '#1d1d1f'); O('shelfBooks', 35, 15, 3, '#d4b083'); O('fiddle', 35, 12, 0, '#1d1d1f'); O('guitar', 31, 19, 0);
+  O('pcDesk', 32, 12, 0, '#f3f1ec'); O('officeChair', 32, 13, 0, '#1d1d1f'); O('shelfBooks', 35, 15, 3, '#d4b083'); O('phPlant', 35, 12, 0); O('guitar', 31, 19, 0);
   // kuchnia
   O('fridgeRetro', 35, 21, 3, '#f3e3a0'); O('counter', 35, 22, 3, '#a9b99a'); O('stove', 35, 23, 3, '#1d1d1f'); O('sink', 35, 24, 3, '#a9b99a');
   O('counter', 35, 25, 3, '#a9b99a'); O('coffeeMachine', 35, 26, 3, '#ece5d8'); O('microwave', 35, 27, 3, '#f3e3a0');
@@ -118,9 +118,9 @@ function houseFamily() {
   O('lampPaper', 29, 21); O('catBowls', 30, 21, 0, '#f0c4cc');
   // salon
   O('tv', 10, 25, 1, '#6a4630'); O('rugBerber', 11, 24, 1); O('coffeeTrav', 12, 25, 1); O('sofaCurve', 14, 24, 3, '#f3e3a0');
-  O('armLounge', 12, 21, 0, '#4a2c21'); O('lampArc', 16, 22, 0, '#c9a24a'); O('shelfBooks', 12, 31, 2, '#d4b083'); O('piano', 17, 31, 2);
-  O('monstera', 10, 31, 0, '#c0643f'); O('treadmill', 20, 29, 0); O('catTree', 33, 31, 0, '#ece5d8'); O('catBed', 34, 31, 0, '#c0643f');
-  O('olive', 26, 31, 0, '#ece5d8'); O('turntable', 21, 21, 0, '#6a4630'); O('pampas', 35, 29, 0);
+  O('phLounge', 12, 21, 0); O('phSideOak', 13, 21, 0); O('lampArc', 16, 22, 0, '#c9a24a'); O('shelfBooks', 12, 31, 2, '#d4b083'); O('piano', 17, 31, 2);
+  O('phPlant', 10, 31, 0); O('treadmill', 20, 29, 0); O('catTree', 33, 31, 0, '#ece5d8'); O('catBed', 34, 31, 0, '#c0643f');
+  O('phAloe', 26, 31, 0); O('phArmLeather', 27, 30, 2); O('turntable', 21, 21, 0, '#6a4630'); O('pampas', 35, 29, 0);
 }
 
 export function buildStarter(idx = 0) {

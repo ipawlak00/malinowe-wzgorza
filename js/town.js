@@ -1,5 +1,5 @@
 import * as THREE from 'three';
-import { W, H, LOT, room, setDoor, placeObject, addStatic, setFloor, eKey, walls, isBlocked } from './world.js';
+import { W, H, LOT, room, setDoor, placeObject, addStatic, setFloor, eKey, walls, isBlocked, canPlace } from './world.js';
 import { Kit, MATS } from './kit.js';
 import { labelTex } from './textures.js';
 import { G, rand } from './state.js';
@@ -7,12 +7,13 @@ import { G, rand } from './state.js';
 export const PLACES = {
   home: { name: 'Dom', x0: LOT.x0, z0: LOT.z0, x1: LOT.x1, z1: LOT.z1, entry: { x: 23, z: 41.5 } },
   office: { name: 'Randstad (biuro)', x0: 74, z0: 10, x1: 104, z1: 36, entry: { x: 89, z: 37.5 } },
-  cafe: { name: 'Kawiarnia „Kawa i Kot”', x0: 70, z0: 56, x1: 84, z1: 68, entry: { x: 77, z: 54.5 } },
+  cafe: { name: 'Kocia Kawiarnia „Kawa i Kot”', x0: 70, z0: 56, x1: 84, z1: 68, entry: { x: 77, z: 54.5 } },
   neon: { name: 'Klub „Neon”', x0: 88, z0: 56, x1: 104, z1: 72, entry: { x: 96, z: 54.5 } },
   plaza: { name: 'Rynek z fontanną', x0: 38, z0: 56, x1: 56, z1: 72, entry: { x: 47, z: 58 } },
   park: { name: 'Park Kocimiętkowy', x0: 110, z0: 56, x1: 146, z1: 114, entry: { x: 118, z: 60 } },
 };
 export const HOMES = []; // domy NPC: {x,z (drzwi), name}
+export const STRAY_SPOTS = [];
 export const SPOTS = { hang: [], dance: [], gazebo: { x: 128, z: 100 } };
 
 function grassTex() {
@@ -219,8 +220,37 @@ export function buildTown(scene) {
   scene.add(hedge.build());
   sign(scene, 'Dom Izabeli', 23, 2.4, 41, { bg: '#c0643f', size: 52 });
   buildTrees(scene);
+  catWorld(scene);
   // miejsca spotkań
   SPOTS.hang.push({ x: 44, z: 60 }, { x: 52, z: 68 }, { x: 40, z: 64 }, { x: 54, z: 62 }, { x: 120, z: 72 }, { x: 125, z: 88 }, { x: 140, z: 92 }, { x: 116, z: 104 }, { x: 30, z: 47 }, { x: 70, z: 51 });
+}
+
+// Kocia Kraina: kocie place zabaw, budki, miski i pomnik kota
+function catWorld(scene) {
+  const T = (id, i, j, r = 0, c) => canPlace(id, i, j, r, null, false) ? placeObject(id, i, j, r, c, 'town') : null;
+  // Kocie Miasteczko w parku
+  const px = 114, pz = 98;
+  T('catTree', px, pz, 0, '#ece5d8'); T('catTree', px + 4, pz + 1, 0, '#a9b99a'); T('catTree', px + 2, pz + 6, 0, '#f0c4cc');
+  T('catTunnel', px + 6, pz + 2, 1, '#2a4d9b'); T('catTunnel', px + 1, pz + 3, 0, '#f0c4cc'); T('catWheel', px + 7, pz + 5, 0);
+  T('catCastle', px + 3, pz + 3, 0); T('catCastle', px + 8, pz, 0, '#f0c4cc'); T('scratcher', px + 5, pz + 6); T('toyPile', px + 4, pz + 4);
+  T('catFountain', px + 6, pz + 7, 0, '#a8e0c8'); T('catGrass', px, pz + 6); T('catGrass', px + 8, pz + 7); T('catHammock', px + 2, pz, 0, '#c0643f');
+  T('catHammock', px + 9, pz + 3, 0); T('catBowls', px + 5, pz, 0, '#f0c4cc'); T('catSofa', px + 1, pz + 8, 0, '#f3e3a0'); T('laserToy', px + 6, pz + 4);
+  sign(scene, 'Kocie Miasteczko 🐾', px + 4.5, 3.2, pz - 1, { bg: '#e05a7a', size: 46 });
+  for (let a = 0; a < 6; a++) STRAY_SPOTS.push({ x: px + 1 + a * 1.5, z: pz + 2 + (a % 3) * 2 });
+  // Kocia kawiarnia
+  T('catTree', 82, 66, 0, '#a9b99a'); T('catSofa', 70, 57, 0, '#f0c4cc'); T('catCastle', 83, 57, 0); T('catBed', 70, 62, 0, '#f0c4cc'); T('catBowls', 71, 63, 0, '#ece5d8'); T('toyPile', 82, 63);
+  STRAY_SPOTS.push({ x: 78, z: 61 }, { x: 73, z: 60 });
+  // rynek: pomnik kota + miski
+  T('catStatue', 53, 57, 0, '#c9a24a'); T('catBowls', 40, 57, 0, '#f0c4cc'); T('catBed', 55, 70, 0, '#c0643f'); T('catGrass', 39, 70);
+  STRAY_SPOTS.push({ x: 44, z: 60 }, { x: 52, z: 68 }, { x: 40, z: 64 }, { x: 54, z: 62 }, { x: 47, z: 70 });
+  // budki i miski przy domach i chodnikach
+  for (const [i, j] of [[30, 51], [58, 51], [68, 42], [105, 42], [108, 51], [36, 42]]) { T(Math.random() < .5 ? 'catCastle' : 'catBed', i, j, 0); STRAY_SPOTS.push({ x: i + .5, z: j + 1.5 }); }
+  for (const [i, j] of [[31, 51], [59, 51], [106, 42]]) T('catBowls', i, j, 0, '#ece5d8');
+  // park
+  STRAY_SPOTS.push({ x: 120, z: 72 }, { x: 125, z: 88 }, { x: 140, z: 92 }, { x: 116, z: 104 }, { x: 130, z: 62 }, { x: 118, z: 66 });
+  // biuro Randstad – kot biurowy też musi być
+  T('catBed', 98, 29, 0, '#2175d9'); T('catTree', 103, 25, 0, '#ece5d8');
+  STRAY_SPOTS.push({ x: 89, z: 39 }, { x: 77, z: 52 }, { x: 96, z: 52 });
 }
 
 // strefa: w którym miejscu jest punkt

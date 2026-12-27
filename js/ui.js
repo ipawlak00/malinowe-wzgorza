@@ -75,7 +75,15 @@ export function objMenu(o, x, y) {
 }
 export function catMenu(c, x, y) {
   const items = catActions(c);
-  openMenu(x, y, `${c.name} ${c.long ? '(długowłosa)' : '(krótkowłosy)'} · 💗 ${Math.round(c.affection)}`, items, a => {
+  if (c.stray) items.push({ label: G.cats.length >= 6 ? 'Adoptuj (masz już 6 kotów)' : `Adoptuj ${c.name} 🏡`, icon: '🏡', instant: true, end: () => {
+    if (G.cats.length >= 6) return notify('W domu jest już 6 kotów – więcej się nie zmieści 😹', '🐈', 'bad');
+    if (c.affection < 45) { say(c, '*patrzy nieufnie* Mrr?', 2.5); return notify(`${c.name} jeszcze Ci nie ufa (💗 ${Math.round(c.affection)}/45). Pogłaszcz i pobaw się z nim(nią) częściej!`, '🐾', 'bad'); }
+    c.stray = false; G.strays.splice(G.strays.indexOf(c), 1); G.cats.push(c); c.follow = true; c.needs.fur = 80;
+    G.flags.adopted = [...(G.flags.adopted || []), { name: c.name, coat: c.coat, long: c.long, female: c.female }];
+    say(c, 'MIAU! ♡ *idzie za Tobą do domu*', 3); notify(`${c.name} zamieszka z Tobą, Peją i Kocinem! 🏡🐾`, '🐈', 'love');
+  } });
+  const ct = c.stray ? (c.female ? 'kotka z miasta' : 'kot z miasta') : c.long ? 'długowłosa' : 'krótkowłosy';
+  openMenu(x, y, `${c.name} (${ct}) · 💗 ${Math.round(c.affection)}`, items, a => {
     if (a.instant) { a.end(); return; }
     G.player.doAction(a);
   });

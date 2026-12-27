@@ -1,8 +1,8 @@
 import * as THREE from 'three';
 import { G, bus, hour, isWorkday, rand, randi, pick, clamp, dayIndex } from './state.js';
-import { makeHuman, poseHuman, makeCat, poseCat, setBelly } from './models.js';
+import { makeHuman, poseHuman, makeCat, poseCat, setBelly, CAT_COATS } from './models.js';
 import { findPath, objects, useSpot, frontDir, inLot, LOT, isBlocked, canMoveTo, cellOf, floors, approachSpots } from './world.js';
-import { PLACES, HOMES, SPOTS, placeAt } from './town.js';
+import { PLACES, HOMES, SPOTS, placeAt, STRAY_SPOTS } from './town.js';
 import { say, notify, floatIcon } from './fx.js';
 import { NPC_DEFS, TRAITS } from './npcs.js';
 
@@ -193,9 +193,9 @@ export function relStatus(n) {
 
 // =============== KOTY ===============
 export class Cat {
-  constructor(name, long, female) {
-    this.name = name; this.long = long; this.female = female; this.isCat = true;
-    this.model = makeCat(long, name); this.model.root.traverse(m => { m.userData.ent = { kind: 'cat', c: this }; });
+  constructor(name, long, female, coat) {
+    this.name = name; this.long = long; this.female = female; this.isCat = true; this.coat = coat;
+    this.model = makeCat(long, name, coat); this.model.root.traverse(m => { m.userData.ent = { kind: 'cat', c: this }; });
     G.scene.add(this.model.root);
     this.pos = { x: 20, z: 20 }; this.yaw = 0; this.tyaw = 0; this.y = 0; this.path = null; this.speed = 1.6; this.pose = 'idle';
     this.needs = { hunger: 80, fun: 70, love: 70, fur: 80 }; this.affection = 60; this.state = 'idle'; this.until = 0; this.follow = false;
@@ -219,6 +219,9 @@ function onSpot(o, lat = 0, y = 0) { const f = frontDir(o.rot); const l = { x: -
 function freeSeatLat(o) { const odd = o.rot % 2; const w = odd ? o.def.d : o.def.w; const wid = o.rot % 2 ? o.def.w : o.def.w; return o.def.w >= 3 ? pick([-.8, 0, .8]) : o.def.w === 2 ? pick([-.45, .45]) : 0; }
 
 export const OBJ_ACTS = {
+  playCats: o => ({ label: 'Pobaw się z kotami', icon: '🐾', pose: 'crouch', dur: 30, rates: { fun: 45, social: 10 }, spot: useSpot(o), faceTo: { x: o.cx, z: o.cz },
+    start: () => { [...G.cats, ...(G.strays || [])].filter(c => Math.hypot(c.pos.x - o.cx, c.pos.z - o.cz) < 14).slice(0, 5).forEach((c, i) => { c.follow = false; c.walkTo(o.cx + Math.cos(i * 1.3) * .8, o.cz + Math.sin(i * 1.3) * .8, .4, () => { c.face(o.cx, o.cz); c.pose = 'play'; c.until = G.minutes + 30; c.needs.fun = 100; say(c, pick(['*SKOK!*', 'Mrau! 😼', '*goni piórko*', 'Prrr!']), 2); }); }); },
+    end: () => P().addMoodlet('catplay', 'Kocia zabawa', '😹', 10, 180) }),
   sit: o => ({ label: 'Usiądź', icon: '🪑', pose: 'sit', dur: 45, rates: { energy: 3, fun: 2 }, place: onSpot(o, freeSeatLat(o), 0), spot: useSpot(o) }),
   nap: o => { const s = onSpot(o, 0, 0); return { label: 'Zdrzemnij się', icon: '💤', pose: 'lie', dur: 90, rates: { energy: 22 }, place: { ...s, face: s.face + Math.PI / 2, y: -.1 }, spot: useSpot(o), sleep: true }; },
   watch: o => ({ label: 'Pooglądaj coś na telefonie', icon: '📱', pose: 'sit', dur: 45, rates: { fun: 25 }, place: onSpot(o, freeSeatLat(o)), spot: useSpot(o) }),
@@ -302,6 +305,69 @@ export function spawnCats() {
   kocin.desc = 'Tuxedo krótkowłosy. Łobuz i żarłok, uwielbia zabawę wędką.';
   peja.pos = { x: 22, z: 36 }; kocin.pos = { x: 24, z: 36.5 };
   G.cats.push(peja, kocin);
+}
+
+// =============== KOTY MIASTA (wszyscy je kochają) ===============
+const STRAY_NAMES = [['Mruczek', 0], ['Puszek', 0], ['Rudzia', 1], ['Gacek', 0], ['Kluska', 1], ['Bąbel', 0], ['Tofik', 0], ['Pianka', 1], ['Mgiełka', 1], ['Cynamon', 0], ['Pierniczek', 0], ['Fasolka', 1], ['Śnieżka', 1], ['Kropka', 1], ['Lucek', 0], ['Misia', 1], ['Bursztyn', 0], ['Sezamka', 1]];
+
+function freeNear(x, z, r) {
+  for (let t = 0; t < 12; t++) { const a = Math.random() * Math.PI * 2, d = Math.random() * r; const i = Math.floor(x + Math.cos(a) * d), j = Math.floor(z + Math.sin(a) * d); if (!isBlocked(i, j) && !inLot(i, j)) return { x: i + .5, z: j + .5 }; }
+  return null;
+}
+export function spawnStrays() {
+  G.strays = [];
+  STRAY_NAMES.forEach(([nm, fem], i) => {
+    const coat = CAT_COATS[1 + i % (CAT_COATS.length - 1)].id;
+    const c = new Cat(nm, i % 4 === 1, !!fem, coat); c.stray = true; c.speed = 1.2 + Math.random() * .5;
+    c.affection = 25 + randi(0, 30); c.desc = `${CAT_COATS.find(k => k.id === coat).name} – kot całej Kociej Krainy. Wszyscy go dokarmiają i głaszczą.`;
+    const sp = STRAY_SPOTS.length ? pick(STRAY_SPOTS) : { x: 47, z: 60 }; const p = freeNear(sp.x, sp.z, 4) || sp; c.pos = { x: p.x, z: p.z };
+    c.until = randi(0, 60);
+    G.strays.push(c);
+  });
+}
+export function updateStrays(dt, dm, simDt) {
+  const P2 = G.player;
+  for (const c of G.strays || []) {
+    for (const k of ['hunger', 'fun', 'love']) c.needs[k] = clamp(c.needs[k] - 1.2 * dm / 60, 25, 100); // ktoś zawsze je dokarmia
+    const dP = Math.hypot(P2.pos.x - c.pos.x, P2.pos.z - c.pos.z);
+    if (c.busyWithPlayer > G.minutes) { c.render(dt); continue; }
+    if (c.follow) {
+      if (dP > 2 && (!c.path || c._fT < G.minutes)) { c._fT = G.minutes + 2; c.walkTo(P2.pos.x, P2.pos.z, 1.2); }
+      if (dP < 1.4 && c.path) { c.path = null; c.pose = 'sit'; }
+      if (dP > 40) c.follow = false;
+    } else if (!c.path && G.minutes >= c.until) {
+      c.y = 0; c.until = G.minutes + randi(25, 90);
+      const r = Math.random();
+      if (r < .25 || hour() < 6) { c.pose = Math.random() < .6 ? 'sleep' : 'lie'; c.until += 40; }
+      else if (r < .4 && dP < 10) { c.walkTo(P2.pos.x, P2.pos.z, 1.1, ok => { if (ok) { c.face(P2.pos.x, P2.pos.z); c.pose = 'love'; say(c, pick(['Miau! ♡', 'Mrrr… pogłaszczesz? 🥺', '*ociera się o nogę*', 'Prrr ♡']), 2.5); } }); }
+      else if (r < .65) {
+        const toys = objects.filter(o => o.owner === 'town' && o.def.catSpot && Math.hypot(o.cx - c.pos.x, o.cz - c.pos.z) < 22);
+        if (toys.length) { const t = pick(toys); const sp = useSpot(t); c.walkTo(sp.x, sp.z, .6, ok => { if (!ok) return; c.face(t.cx, t.cz);
+          if (t.def.catSpot === 'sleep') { c.pos.x = t.cx; c.pos.z = t.cz; c.y = ({ catBed: .08, catHammock: .5, catCastle: .47, catSofa: .26 })[t.id] ?? 0; c.pose = 'sleep'; c.until = G.minutes + randi(40, 120); }
+          else if (t.def.catSpot === 'eat') { c.pose = 'eat'; c.needs.hunger = 100; }
+          else { c.pose = 'play'; c.needs.fun = 100; } }); }
+        else c.pose = 'sit';
+      } else {
+        const near = STRAY_SPOTS.filter(sp => Math.hypot(sp.x - c.pos.x, sp.z - c.pos.z) < 26);
+        const sp = near.length ? pick(near) : null; const p = sp && freeNear(sp.x, sp.z, 3);
+        if (p) c.walkTo(p.x, p.z, 0, () => { c.pose = pick(['sit', 'idle', 'lie']); }); else c.pose = 'sit';
+      }
+    }
+    // mieszkańcy uwielbiają koty – zatrzymują się, żeby je pogłaskać
+    if (!c.path && !c.follow && c.y === 0 && Math.random() < dt * .015) {
+      const n = G.npcs.find(m => !m.busy && !m.hidden && !m.path && !m.seat && m.state === 'leisure' && m.pose === 'idle' && m.dist(c) < 9);
+      if (n) {
+        n.walkTo(c.pos.x + .5, c.pos.z + .5, .3, ok => { if (!ok) return; n.face(c.pos.x, c.pos.z); n.pose = 'pet'; n.stateUntil = G.minutes + 15; c.face(n.pos.x, n.pos.z); c.pose = 'love'; c.until = G.minutes + 15;
+          say(n, pick([`Kici kici, ${c.name}! 😻`, `Cześć ${c.name}, mój śliczny! 💕`, 'Kto tu jest takim słodziakiem? 🥰', 'Mam dla Ciebie smaczka! 🍤']), 2.5); setTimeout(() => { floatIcon(c, '💗'); say(c, 'Prrrrr ♡', 2); }, 900);
+          setTimeout(() => { if (n.pose === 'pet') n.pose = 'idle'; }, 9000); });
+        n.stateUntil = G.minutes + 20;
+      }
+    }
+    if (Math.random() < dt * .02 && dP < 10) say(c, pick(CAT_SAY.default), 2);
+    c.stepPath(simDt);
+    const far = dP > 70; c.model.root.visible = !far;
+    if (!far) c.render(dt);
+  }
 }
 
 // =============== MÓZG NPC ===============
@@ -427,13 +493,13 @@ function randHomeCell() {
   return { x: 23, z: 30 };
 }
 function catSpot(kind) {
-  const ids = { sleep: ['catBed', 'bedDouble', 'bedSingle', 'sofaBoucle', 'sofaVelvet', 'sofaCurve', 'armShell', 'pouf'], play: ['catTree'], eat: ['catBowls'] }[kind];
+  const ids = { sleep: ['catBed', 'catShelves', 'catHammock', 'catCastle', 'catSofa', 'bedDouble', 'bedSingle', 'sofaBoucle', 'sofaVelvet', 'sofaCurve', 'armShell', 'pouf'], play: ['catTree', 'catTunnel', 'catWheel', 'catFountain', 'scratcher', 'toyPile', 'catGrass', 'laserToy'], eat: ['catBowls'] }[kind];
   const list = objects.filter(o => o.owner === 'player' && ids.includes(o.id));
   if (!list.length) return null;
-  if (kind === 'sleep') { const cb = list.filter(o => o.id === 'catBed'); if (cb.length && Math.random() < .5) return pick(cb); }
+  if (kind === 'sleep') { const cb = list.filter(o => o.def.cat === 'cat'); if (cb.length && Math.random() < .6) return pick(cb); }
   return pick(list);
 }
-const CAT_SAY = { Peja: ['Mrrr…', 'Miau ♡', 'Prrr', '*mruczy*', 'Miaaau?'], Kocin: ['MIAU!', 'Miau miau!', 'Mrau?', '*skacze*', 'Głooodny!'] };
+const CAT_SAY = { default: ['Miau!', 'Mrrr…', 'Prrr ♡', '*mruczy*', 'Miau?', '*przeciąga się*'], Peja: ['Mrrr…', 'Miau ♡', 'Prrr', '*mruczy*', 'Miaaau?'], Kocin: ['MIAU!', 'Miau miau!', 'Mrau?', '*skacze*', 'Głooodny!'] };
 export function updateCats(dt, dm, simDt) {
   const P2 = G.player;
   for (const c of G.cats) {
@@ -454,17 +520,17 @@ export function updateCats(dt, dm, simDt) {
         else { c.pose = 'sit'; say(c, '🐟?', 2); }
       } else if (r < .35 || hour() < 6 || hour() > 23) {
         const s = catSpot('sleep');
-        if (s) { const sp = useSpot(s); c.walkTo(sp.x, sp.z, 0, ok => { if (!ok) return; const off = (Math.random() - .5) * .6; c.pos.x = s.cx + off; c.pos.z = s.cz + off * .5; c.y = s.id === 'catBed' ? .08 : s.def.seat ? s.def.seat + .02 : .62; c.pose = 'sleep'; c.until = G.minutes + randi(60, 180); }); }
+        if (s) { const sp = useSpot(s); c.walkTo(sp.x, sp.z, 0, ok => { if (!ok) return; const off = (Math.random() - .5) * .6; c.pos.x = s.cx + off; c.pos.z = s.cz + off * .5; c.y = ({ catBed: .08, catShelves: 1.65, catHammock: .5, catCastle: .47, catSofa: .26 })[s.id] ?? (s.def.seat ? s.def.seat + .02 : .62); c.pose = 'sleep'; c.until = G.minutes + randi(60, 180); }); }
         else { c.pose = 'sleep'; c.until = G.minutes + 90; }
       } else if (r < .5) {
         const t = catSpot('play'); if (t) c.walkTo(useSpot(t).x, useSpot(t).z, 0, ok => { if (ok) { c.face(t.cx, t.cz); c.pose = 'play'; c.needs.fun = Math.min(100, c.needs.fun + 30); } });
         else { c.pose = 'play'; }
       } else if (r < .6 && c.needs.love < 50 && inLot(cellOf(P2.pos.x), cellOf(P2.pos.z))) {
-        c.walkTo(P2.pos.x, P2.pos.z, 1, () => { c.face(P2.pos.x, P2.pos.z); c.pose = 'love'; say(c, pick(CAT_SAY[c.name]) + ' ♡', 2.5); });
+        c.walkTo(P2.pos.x, P2.pos.z, 1, () => { c.face(P2.pos.x, P2.pos.z); c.pose = 'love'; say(c, pick(CAT_SAY[c.name] || CAT_SAY.default) + ' ♡', 2.5); });
       } else if (r < .7) { c.pose = 'sit'; }
       else { const p = randHomeCell(); c.walkTo(p.x, p.z, 0, () => { c.pose = Math.random() < .5 ? 'sit' : 'idle'; }); }
     }
-    if (Math.random() < dt * .03 && Math.hypot(P2.pos.x - c.pos.x, P2.pos.z - c.pos.z) < 12) say(c, pick(CAT_SAY[c.name]), 2);
+    if (Math.random() < dt * .03 && Math.hypot(P2.pos.x - c.pos.x, P2.pos.z - c.pos.z) < 12) say(c, pick(CAT_SAY[c.name] || CAT_SAY.default), 2);
     c.stepPath(simDt);
     c.render(dt);
   }

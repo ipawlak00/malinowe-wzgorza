@@ -216,3 +216,4 @@ body.needs-frozen #needs::after { content: '🧊 Potrzeby zamrożone (N)'; displ
 .housePick .btn { text-align: left; } .housePick small { display: block; opacity: .7; font-size: 12px; margin-top: 2px; }
 #crosshair { position: fixed; left: 50%; top: 50%; transform: translate(-50%, -50%); font: 600 22px/1 sans-serif; color: #fff; text-shadow: 0 0 3px #000a; pointer-events: none; z-index: 5; display: none; }
 body.mlook #crosshair { display: block; }
+.fic img { width: 40px; height: 40px; object-fit: contain; }

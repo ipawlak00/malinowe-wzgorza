@@ -211,7 +211,7 @@ export function removeObject(o) {
   const k = objects.indexOf(o); if (k < 0) return;
   objects.splice(k, 1); world.objGroup.remove(o.mesh);
   if (!o.def.walk && !o.def.wall) o.cells.forEach(([a, b]) => addBlock(a, b, -1));
-  o.mesh.traverse(m => { if (m.isMesh && m.geometry && !m.isInstancedMesh) m.geometry.dispose?.(); });
+  o.mesh.traverse(m => { if (m.isMesh && m.geometry && !m.isInstancedMesh && !m.userData.shared) m.geometry.dispose?.(); });
 }
 export function recolorObject(o, color) {
   const { id, i, j, rot, owner } = o; const extra = { users: o.users };

@@ -16,3 +16,4 @@ Przeglądarkowy symulator życia 3D (Three.js). Izabela przeprowadza się do mia
 ## Zasoby (CC0)
 - Postacie: Quaternius – Universal Base Characters, Universal Animation Library 1 i 2 (CC0 1.0), quaternius.com
 - Ubrania generowane proceduralnie z siatki ciała (wzory i kolory z kreatora)
+- Meble „Premium 3D”: Poly Haven (CC0 1.0), polyhaven.com

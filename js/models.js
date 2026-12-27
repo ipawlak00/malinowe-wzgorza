@@ -7,10 +7,23 @@ import { PANTS_COLORS, SHOES } from './data.js';
 export { makeHuman, poseHuman, setBelly } from './avatar.js';
 
 // ====================== KOTY ======================
-export function makeCat(longHair, name) {
+export const CAT_COATS = [
+  { id: 'tuxedo', name: 'Tuxedo', main: '#1b1b1f', white: '#f7f5f0' },
+  { id: 'ginger', name: 'Rudy pręgowany', main: '#d9822b', white: '#f6e3c6', eye: '#7fb04a', stripes: '#a65516' },
+  { id: 'grey', name: 'Szary', main: '#7d7f86', white: '#dcdcdc', eye: '#e5c43a', stripes: '#5d5f66' },
+  { id: 'calico', name: 'Szylkretka (calico)', main: '#f4f1ea', white: '#ffffff', eye: '#e5a43a', patches: ['#d9822b', '#2a2420'] },
+  { id: 'cream', name: 'Kremowy', main: '#ecd3a6', white: '#fbf2e0', eye: '#6fa0d8' },
+  { id: 'black', name: 'Czarny', main: '#151517', white: '#202024', eye: '#e8c13a' },
+  { id: 'white', name: 'Biały', main: '#f6f4ef', white: '#ffffff', eye: '#6fa0d8' },
+  { id: 'tabby', name: 'Bury pręgowany', main: '#8a6a4a', white: '#eadbc3', eye: '#8fc46a', stripes: '#4a3524' },
+  { id: 'siamese', name: 'Syjamski', main: '#efe4d2', white: '#f7efe2', eye: '#4f8fe0', points: '#4a3426' },
+  { id: 'blue', name: 'Niebieski brytyjski', main: '#6f7d8c', white: '#8593a2', eye: '#e59a2a' },
+];
+export function makeCat(longHair, name, coat) {
   const root = new THREE.Group();
   const body = new THREE.Group(); root.add(body);
-  const B = '#1b1b1f', W = '#f7f5f0', PINK = '#e8a0a8';
+  const CT = coat ? (CAT_COATS.find(c => c.id === coat) || CAT_COATS[0]) : CAT_COATS[0];
+  const B = CT.main, W = CT.white, PINK = '#e8a0a8';
   const fl = longHair ? 1.3 : 1;
   const k = new Kit();
   k.sph(.1, B, 0, .2, 0, 1.05 * fl, 1 * fl, 2.05);
@@ -20,6 +33,8 @@ export function makeCat(longHair, name) {
     for (let i = 0; i < 10; i++) { const a = i / 10 * Math.PI * 2; k.sph(.05, B, Math.cos(a) * .1, .2 + Math.sin(a) * .06, -.1 + (i % 4) * .06, 1, 1, 1.3); }
     k.sph(.1, W, 0, .25, .17, 1.3, 1.1, .8); // kryza
   }
+  if (CT.stripes) for (let i = 0; i < 5; i++) k.torus(.104 * fl, .012, CT.stripes, 0, .2, -.14 + i * .065, 0, 0, -Math.PI * .05, Math.PI * 1.1);
+  if (CT.patches) CT.patches.forEach((pc, i) => { k.sph(.07, pc, (i ? -.05 : .05), .26, (i ? -.08 : .06), 1.1, .6, 1.4); k.sph(.05, pc, (i ? .04 : -.06), .25, (i ? .1 : -.12), 1, .6, 1.2); });
   const bodyMesh = k.build(); body.add(bodyMesh);
   // głowa
   const head = new THREE.Group(); head.position.set(0, .33, .2); body.add(head);
@@ -29,7 +44,7 @@ export function makeCat(longHair, name) {
   kh.sph(.035, W, 0, -.05, .045);
   kh.box(.028, .07, .02, W, 0, .02, .075, -.3);
   kh.sph(.011, PINK, 0, -.012, .1);
-  const eye = longHair ? '#8fc46a' : '#e5c43a';
+  const eye = CT.eye || (longHair ? '#8fc46a' : '#e5c43a');
   for (const x of [-.034, .034]) { kh.sph(.017, eye, x, .015, .072, 1, 1, .6); kh.sph(.007, '#111', x, .015, .082, .5, 1, .5); }
   for (const s of [1, -1]) {
     kh.cone(.035, .07, B, .05 * s, .075, -.005, 4, 0, -s * .25);
@@ -38,6 +53,8 @@ export function makeCat(longHair, name) {
     for (let w = 0; w < 3; w++) kh.box(.11, .002, .002, '#ffffff', .07 * s, -.03 + w * .008, .07, 0, 0, s * (w - 1) * .12);
   }
   if (longHair) for (let i = 0; i < 6; i++) { const a = i / 6 * Math.PI * 2; kh.sph(.035, B, Math.cos(a) * .08, Math.sin(a) * .05 - .01, -.03, 1, 1, 1); }
+  if (CT.points) { kh.sph(.05, CT.points, 0, -.03, .055, 1.2, 1, .9); }
+  if (CT.patches) { kh.sph(.045, CT.patches[0], .04, .03, .02, 1, 1, 1); }
   head.add(kh.build());
   // nogi
   const legs = [];

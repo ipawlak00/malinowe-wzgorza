@@ -2,6 +2,7 @@ import * as THREE from 'three';
 import { G, bus, hour, clamp, rand, pick, fmtMoney } from './state.js';
 import { initWorld, updateWorld, setWallsDown, world, LOT, canMoveTo, objects, serializeLot, loadLot, inLot, cellOf, W, H, walls, floors } from './world.js';
 import { buildTown, PLACES, HOMES, placeAt } from './town.js';
+import { loadAvatars } from './avatar.js';
 import { Player, NPC, spawnNPCs, spawnCats, updateNPCs, updateCats, objectActions } from './sim.js';
 import { openSocial, endSocial, tickDate, tickFamily, updateKids, Kid, catActions, kidActions } from './social.js';
 import { tickWork } from './work.js';
@@ -37,17 +38,32 @@ function initRenderer() {
 
 // ---------- oświetlenie dnia ----------
 const skyDay = new THREE.Color(0xbfe0f5), skyDusk = new THREE.Color(0xf3b38a), skyNight = new THREE.Color(0x1b2140), tmpC = new THREE.Color();
+const tmpC2 = new THREE.Color();
+const lampPool = []; let lampT = 0;
+function updateLampLights(night) {
+  if (!lampPool.length) for (let i = 0; i < 6; i++) { const l = new THREE.PointLight(0xffc98a, 0, 10, 1.4); scene.add(l); lampPool.push(l); }
+  lampT -= 1 / 60; if (lampT > 0 && night > 0) { lampPool.forEach(l => l.intensity = l.userData.on ? 3.2 * night : 0); return; } lampT = 1;
+  const P = G.player.pos;
+  const lamps = objects.filter(o => o.def.light).map(o => [o, Math.hypot(o.cx - P.x, o.cz - P.z)]).filter(a => a[1] < 30).sort((a, b) => a[1] - b[1]);
+  lampPool.forEach((l, i) => { const o = lamps[i]?.[0]; l.userData.on = !!o && night > 0; if (o) l.position.set(o.cx, o.id === 'streetLamp' ? 4 : o.id === 'lampTable' ? 1 : 1.7, o.cz); l.intensity = l.userData.on ? 3.2 * night : 0; });
+}
 function updateSky() {
   const h = hour();
   const day = clamp(Math.sin((h - 6) / 12 * Math.PI), -1, 1); // 6→0, 12→1, 18→0
   const dusk = Math.max(0, 1 - Math.abs(h - 19) / 1.5) + Math.max(0, 1 - Math.abs(h - 6.5) / 1.2);
   if (day > 0) tmpC.copy(skyDay).lerp(skyDusk, clamp(dusk, 0, .8)); else tmpC.copy(skyNight).lerp(skyDusk, clamp(dusk * .6, 0, .6));
   scene.background.copy(tmpC); scene.fog.color.copy(tmpC);
-  sun.intensity = clamp(day, 0, 1) * 1.7 + .05; hemi.intensity = .35 + clamp(day, 0, 1) * .65;
-  hemi.color.set(day > 0 ? 0xfff4e0 : 0x8090c0);
+  const dl = clamp(day * 3, 0, 1); // 0 noc, 1 dzień
+  sun.intensity = dl * (clamp(day, 0, 1) * 1.5 + .4) + (1 - dl) * .55;
+  sun.color.setHex(0xfff1d6).lerp(tmpC2.setHex(0x9fb4ff), 1 - dl);
+  hemi.intensity = .75 + clamp(day, 0, 1) * .45;
+  hemi.color.setHex(0xfff4e0).lerp(tmpC2.setHex(0xb4c4f0), 1 - dl);
+  hemi.groundColor.setHex(0x6a8a5a).lerp(tmpC2.setHex(0x3a4058), 1 - dl);
+  renderer.toneMappingExposure = 1.05 + (1 - dl) * .35;
+  updateLampLights(1 - dl);
   const ang = (h - 6) / 12 * Math.PI; const P = G.player.pos;
   sun.position.set(P.x + Math.cos(ang) * 40, Math.max(8, Math.sin(ang) * 50), P.z + 25); sun.target.position.set(P.x, 0, P.z);
-  playerLight.intensity = day < .25 ? 1.6 * (1 - Math.max(0, day) * 4) : 0; playerLight.position.set(P.x, 2.6, P.z);
+  playerLight.intensity = (1 - dl) * 2.2; playerLight.position.set(P.x, 2.6, P.z);
 }
 
 // ---------- kamera ----------
@@ -116,6 +132,13 @@ function playerControl(dt) {
   P._manualT = .15;
 }
 
+function pathLen(p) { if (!p.path || !p.path.length) return 0; let l = 0, x = p.pos.x, z = p.pos.z; for (const q of p.path) { l += Math.hypot(q.x - x, q.z - z); x = q.x; z = q.z; } return l; }
+const WALL_MODES = [['auto', 'Ściany: automatycznie'], ['up', 'Ściany w górze'], ['cut', 'Ściany do połowy'], ['down', 'Ściany na sam dół']];
+function cycleWalls() {
+  const i = (WALL_MODES.findIndex(m => m[0] === world.wallMode) + 1) % WALL_MODES.length;
+  world.wallMode = WALL_MODES[i][0]; world.wallLevel = -1; notify(WALL_MODES[i][1] + ' (klawisz H)', '🧱');
+  const b = document.querySelector('#bWalls span'); if (b) b.textContent = ['🧱', '⬆️', '↕️', '⬇️'][i];
+}
 // ---------- klikanie ----------
 const mouse = new THREE.Vector2();
 function pickAt(e) {
@@ -169,13 +192,14 @@ function toggleBuild() {
   if (!inLot(cellOf(G.player.pos.x), cellOf(G.player.pos.z))) notify('Budować możesz na swojej działce (podświetlony obszar).', '🏗️');
 }
 bus.on('toggleBuild', toggleBuild);
+bus.on('cycleWalls', () => cycleWalls());
 bus.on('toggleView', () => { G.view = G.view === 'top' ? 'third' : 'top'; if (G.view === 'third') cam.yaw = G.player.yaw + Math.PI; notify(G.view === 'top' ? 'Widok z góry (klik = idź, Q/R obrót)' : 'Widok z trzeciej osoby (strzałki, mysz = rozglądanie)', '🎥'); });
 bus.on('openCAS', mode => { if (G.mode === 'build') toggleBuild(); endSocial(); closeMenu(); openCAS(mode); });
 bus.on('focusOn', n => { if (n.hidden) return notify(`${n.first} jest teraz w domu (${n.home?.name || ''}).`, '🏠'); G.view = 'top'; notify(`${n.first} jest tutaj: ${PLACES[placeAt(n.pos.x, n.pos.z)]?.name || 'na ulicy'}. Możesz pojechać taxi (mapa).`, '📍'); });
 bus.on('fadeQuick', () => { const f = document.getElementById('fade'); f.innerHTML = '<div>🚕</div>'; f.classList.add('on'); setTimeout(() => f.classList.remove('on'), 500); });
-bus.on('starterHouse', paid => {
+bus.on('starterHouse', (paid, idx = 0) => {
   if (paid) { const refund = objects.filter(o => o.owner === 'player').reduce((a, o) => a + o.def.price * .75, 0); if (G.money + refund < 25000) return notify('Za mało pieniędzy na gotowy dom (25 000 zł)', '💸', 'bad'); G.money += refund - 25000; }
-  buildStarter(); placePlayerSafe(); G.cats.forEach(c => { c.pos = { x: 22 + Math.random() * 3, z: 26 }; c.path = null; c.y = 0; });
+  const H = buildStarter(idx); updateWorld(); placePlayerSafe(); G.cats.forEach(c => { c.pos = { x: H.door.x - 1 + Math.random() * 2, z: H.door.z - 3 }; c.path = null; c.y = 0; });
   notify('Gotowy domek postawiony! 🏡', '🏡');
 });
 bus.on('photo', () => {
@@ -211,6 +235,10 @@ function initInput() {
     if (G.mode === 'build' && e.button === 0) buildPointer('down', e);
   });
   addEventListener('pointermove', e => {
+    if (document.pointerLockElement === el) {
+      if (G.mode === 'live' && G.view === 'third') { cam.yaw -= e.movementX * .0028; cam.pitch = clamp(cam.pitch + e.movementY * .0022, -.25, 1.3); }
+      return;
+    }
     if (G.mode === 'build' && e.target === el) buildPointer('move', e);
     if (!down) return;
     const dx = e.clientX - down.x, dy = e.clientY - down.y;
@@ -221,7 +249,12 @@ function initInput() {
   });
   addEventListener('pointerup', e => {
     if (G.mode === 'build' && e.button === 0 && (e.target === el || B.drag)) buildPointer('up', e);
-    if (down && !down.moved && down.b === 0 && e.target === el && G.mode === 'live') onClick(e);
+    if (down && !down.moved && down.b === 0 && e.target === el && G.mode === 'live') {
+      if (G.view === 'third' && G.mouseLook) {
+        if (document.pointerLockElement !== el) { el.requestPointerLock?.(); }
+        else { const c = { clientX: innerWidth / 2, clientY: innerHeight / 2 }; if (pickAt(c)?.ent) { document.exitPointerLock(); onClick(c); } }
+      } else onClick(e);
+    }
     down = null;
   });
   el.addEventListener('wheel', e => {
@@ -230,6 +263,7 @@ function initInput() {
     if (G.view === 'third' && G.mode === 'live') cam.dist = clamp(cam.dist * (1 + e.deltaY * .001), 1.8, 14);
     else cam.topDist = clamp(cam.topDist * (1 + e.deltaY * .001), 6, 70);
   }, { passive: false });
+  document.addEventListener('pointerlockchange', () => document.body.classList.toggle('mlook', document.pointerLockElement === el));
   addEventListener('keydown', e => {
     if (document.activeElement && ['INPUT', 'TEXTAREA'].includes(document.activeElement.tagName)) { if (e.key === 'Escape') document.activeElement.blur(); return; }
     if (G.mode === 'title') return;
@@ -242,6 +276,9 @@ function initInput() {
     if (e.code === 'Digit2') { G.speed = 2; G.paused = false; bus.emit('speed'); }
     if (e.code === 'Digit3') { G.speed = 3; G.paused = false; bus.emit('speed'); }
     if (e.code === 'KeyP' || e.code === 'Digit0') { G.paused = !G.paused; bus.emit('speed'); }
+    if (e.code === 'KeyN') UI.toggleNeeds();
+    if (e.code === 'KeyH') cycleWalls();
+    if (e.code === 'KeyM' && G.mode === 'live') { G.mouseLook = !G.mouseLook; localStorage.setItem('mw-mlook', G.mouseLook ? '1' : '0'); if (!G.mouseLook) document.exitPointerLock?.(); notify(G.mouseLook ? 'Kamera za myszką: WŁ (kliknij w grę, Esc = kursor)' : 'Kamera za myszką: WYŁ (obracaj przeciągając)', '🖱️'); }
     if ((e.code === 'KeyE' || e.code === 'Space' || e.code === 'Enter') && G.mode === 'live') interactNearest();
     if (e.code === 'KeyR' && G.mode === 'build') { rotateGhost(e.shiftKey ? -1 : 1); }
     if (e.code === 'KeyZ' && (e.ctrlKey || e.metaKey) && G.mode === 'build') undo();
@@ -313,14 +350,15 @@ function applySave(d) {
 function newGame(startType) {
   G.minutes = 6 * 1440 + 10 * 60; // niedziela 10:00 – dzień przed pierwszym dniem pracy
   G.flags = { catFood: 6 };
-  if (startType === 'starter') { buildStarter(); G.money = 9000; }
+  const hm = /^house(\d)$/.exec(startType || ''); if (startType === 'starter') startType = 'house0';
+  if (hm || startType === 'house0') { const idx = hm ? +hm[1] : 0; buildStarter(idx); G.money = [9000, 15000, 4000][idx]; startType = 'starter'; }
   else { G.money = 42000; }
   updateWorld(); placePlayerSafe();
   G.cats[0].pos = { x: 21.5, z: startType === 'starter' ? 26.5 : 37 }; G.cats[1].pos = { x: 24.5, z: startType === 'starter' ? 26.5 : 37.5 };
   G.mode = 'live'; G.view = 'third'; cam.yaw = Math.PI;
-  setTimeout(() => notify(`Witaj w ${G.townName}! ${G.player.name} właśnie się tu przeprowadziła razem z kotami Peją i Kocinem. 🏡🐈‍⬛🐈‍⬛`, '🎉', 'love'), 400);
+  setTimeout(() => notify(`Witaj w Kociej Krainie! ${G.player.name} właśnie się tu przeprowadziła razem z kotami Peją i Kocinem. 🏡🐈‍⬛🐈‍⬛`, '🎉', 'love'), 400);
   setTimeout(() => notify(startType === 'starter' ? 'Twój nowy dom jest gotowy. Rozejrzyj się, nakarm koty (lodówka) i poznaj sąsiadów!' : 'Masz pustą działkę i 42 000 zł. Wciśnij 🔨 (B), narysuj pokój, wstaw drzwi i urządź się!', '💡'), 2500);
-  setTimeout(() => notify('Jutro (poniedziałek) o 9:00 pierwszy dzień w NimbusSoft jako Junior Frontend Developerka! 💻', '💼'), 5000);
+  setTimeout(() => notify('Jutro (poniedziałek) o 9:00 pierwszy dzień w Randstad jako Junior Frontend Developerka! 💻', '💼'), 5000);
   setTimeout(() => notify('Sterowanie: strzałki/WASD, V = zmiana kamery, klik = interakcja, ❓ = pomoc', '🎮'), 7500);
   save();
 }
@@ -360,7 +398,7 @@ function loop() {
   P._manualT = (P._manualT || 0) - dt;
   playerControl(dt);
   if (P._manualT <= 0 && P.manual) { P.manual = false; }
-  if (!P.manual) { P.speed = 2.6; P.stepPath(dt * (G.paused ? 0 : 1)); if (!P.action && !P.path && ['walk'].includes(P.pose)) P.pose = 'idle'; }
+  if (!P.manual) { P.speed = pathLen(P) > 16 ? 4.8 : 2.6; P.stepPath(dt * (G.paused ? 0 : 1)); if (!P.action && !P.path && ['walk'].includes(P.pose)) P.pose = 'idle'; }
   else if (P._manualT <= 0) P.pose = 'idle';
   if (P.manual) { P.h.root.position.set(P.pos.x, 0, P.pos.z); }
   P.render(dt);
@@ -376,9 +414,17 @@ function loop() {
   saveT += dt; if (saveT > 90) { saveT = 0; save(); }
 }
 
+{
+  const tb = document.querySelector('#title .tbtns'); tb.style.visibility = 'hidden';
+  const ld = document.createElement('div'); ld.id = 'loading'; ld.innerHTML = '<div class="lbar"><i></i></div><span>Wczytywanie postaci i animacji… 0%</span>';
+  tb.after(ld);
+  try { await loadAvatars(f => { ld.querySelector('i').style.width = (f * 100) + '%'; ld.querySelector('span').textContent = `Wczytywanie postaci i animacji… ${Math.round(f * 100)}%`; }); }
+  catch (e) { ld.querySelector('span').textContent = 'Błąd wczytywania modeli: ' + e.message; throw e; }
+  ld.remove(); tb.style.visibility = '';
+}
 startWorld();
 titleScreen();
 G.mode = 'title';
 window.__G = G;
-import * as S from './social.js'; import * as SM from './sim.js'; import * as BL from './build.js'; import * as WK from './work.js'; import * as UI from './ui.js'; import * as WD from './world.js';
-window.__T = { S, SM, BL, WK, UI, WD, toggleBuild, interactNearest };
+import * as S from './social.js'; import * as SM from './sim.js'; import * as BL from './build.js'; import * as WK from './work.js'; import * as UI from './ui.js'; import * as WD from './world.js'; import * as ST from './starter.js';
+window.__T = { S, SM, BL, WK, UI, WD, ST, toggleBuild, interactNearest };

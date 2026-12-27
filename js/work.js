@@ -6,17 +6,17 @@ import { confetti } from './social.js';
 
 export const LEVELS = [
   ['Junior Frontend Developerka', 420], ['Frontend Developerka', 560], ['Mid Fullstack Developerka', 720],
-  ['Senior Developerka', 950], ['Tech Leadka', 1250], ['Engineering Managerka', 1600], ['Head of Product Engineering', 2100], ['CTO NimbusSoft', 3000],
+  ['Senior Developerka', 950], ['Tech Leadka', 1250], ['Engineering Managerka', 1600], ['Head of Product Engineering', 2100], ['Head of Workstream AI', 3000],
 ];
 export const PROJECTS = [
   { name: 'KawApka – zamawianie kawy w Kawie i Kot', icon: '☕' },
   { name: 'Mrrr – aplikacja dla kociarzy', icon: '🐈‍⬛' },
   { name: 'DeskBook – rezerwacja biurek w biurze', icon: '🪑' },
-  { name: 'Iskra – aplikacja randkowa Malinowych Wzgórz', icon: '💘' },
-  { name: 'NimbusPay – mobilna bankowość', icon: '💳' },
+  { name: 'Iskra – aplikacja randkowa Kociej Krainy', icon: '💘' },
+  { name: 'Randstad Match – AI dopasowanie ofert pracy', icon: '🤝' },
   { name: 'Kocie Skoki – gra mobilna', icon: '🎮' },
   { name: 'HR Copilot – asystent AI dla korporacji', icon: '🤖' },
-  { name: 'Malinowy Rynek – marketplace lokalnych twórców', icon: '🛍️' },
+  { name: 'Koci Rynek – marketplace lokalnych twórców', icon: '🛍️' },
 ];
 export const PHASES = ['Discovery i UX', 'Frontend', 'Backend i API', 'Testy i QA', 'Release 🚀'];
 
@@ -86,7 +86,7 @@ export function minigameResult(kind, score) {
 // codzienna logika pracy
 export function tickWork(dm) {
   const j = job(); const h = hour(); const d = dayIndex();
-  if (isWorkday() && h >= 8 && h < 8.1 && j.warn !== d) { j.warn = d; notify('Za godzinę praca w NimbusSoft (9:00)! Idź do biura albo pracuj zdalnie z komputera. 🏢', '⏰'); }
+  if (isWorkday() && h >= 8 && h < 8.1 && j.warn !== d) { j.warn = d; notify('Za godzinę praca w Randstad (9:00)! Idź do biura albo pracuj zdalnie z komputera. 🏢', '⏰'); }
   if (workHours() && atOffice()) { j.minutesToday += dm * .25; perf(dm / 60 * .5); }
   if (isWorkday() && h >= 10 && h < 10.1 && j.lateCheck !== d) {
     j.lateCheck = d;

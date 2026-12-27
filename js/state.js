@@ -2,14 +2,14 @@
 export const G = {
   scene: null, camera: null, renderer: null,
   minutes: 0,            // minuty gry od początku (dzień 0 = poniedziałek 00:00)
-  speed: 1, paused: false,
+  speed: 1, paused: false, freezeNeeds: localStorage.getItem('mw-freeze-needs') === '1', mouseLook: localStorage.getItem('mw-mlook') !== '0',
   mode: 'title',         // title | cas | live | build
   view: 'third',         // third | top
   player: null,
   npcs: [], cats: [], kids: [],
   money: 15000,
   graphics: 'high',
-  townName: 'Malinowe Wzgórza',
+  townName: 'Kocia Kraina',
   flags: {},
 };
 

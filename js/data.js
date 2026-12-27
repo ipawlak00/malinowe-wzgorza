@@ -73,12 +73,10 @@ export const HAIR_COLORS = [
   ['Wiśniowy', '#6e1a2a'], ['Miętowy', '#8fd3bf'],
 ];
 export const HAIR_STYLES_F = [
-  ['long', 'Długie proste z przedziałkiem'], ['waves', 'Długie fale'], ['pony', 'Wysoki kucyk'],
-  ['bun', 'Kok'], ['bob', 'Bob'], ['braid', 'Warkocz'], ['curtain', 'Grzywka curtain + długie'],
+  ['long', 'Długie proste z przedziałkiem'], ['bun', 'Koczki'], ['bob', 'Krótkie z przedziałkiem'], ['pixie', 'Pixie'],
 ];
 export const HAIR_STYLES_M = [
-  ['short', 'Krótkie'], ['quiff', 'Zaczes do góry'], ['curly', 'Kręcone'], ['buzz', 'Na jeża'],
-  ['manbun', 'Męski kok'], ['mullet', 'Nowoczesny mullet'],
+  ['short', 'Krótkie z przedziałkiem'], ['buzz', 'Na jeża'], ['manbun', 'Męski kok'], ['mullet', 'Długie'],
 ];
 export const SKIN = [
   ['Porcelanowa', '#f6dccb'], ['Jasna (jak Iza)', '#efcdb6'], ['Brzoskwiniowa', '#e6b896'],

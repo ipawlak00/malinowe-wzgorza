@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1">
-<title>Malinowe Wzgórza – symulator życia</title>
+<title>Kocia Kraina – symulator życia</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="css/style.css">
@@ -19,15 +19,15 @@
 <div id="bubbles"></div>
 
 <!-- HUD -->
-<div id="hud">
+<div id="crosshair">+</div><div id="hud">
   <div id="topbar">
-    <div class="tb-left"><span class="logo">🍓 Malinowe Wzgórza</span></div>
+    <div class="tb-left"><span class="logo">🐾 Kocia Kraina</span></div>
     <div class="tb-mid">
       <div class="clockbox"><b id="clock">10:00</b><small id="day">Niedziela</small></div>
       <div class="speed"><button data-speed="0" title="Pauza (P)">⏸</button><button data-speed="1" title="Normalnie (1)">▶</button><button data-speed="2" title="Szybko (2)">⏩</button><button data-speed="3" title="Bardzo szybko (3)">⏭</button></div>
       <div class="moneybox">💰 <b id="money">0 zł</b></div>
     </div>
-    <div class="tb-right"><button id="bPhoto" title="Zdjęcie">📸</button><button id="bMute" title="Dźwięk">🔊</button><button id="bSave" title="Zapisz">💾</button><button id="bHelp" title="Pomoc">❓</button></div>
+    <div class="tb-right"><button id="bNeeds" title="Potrzeby włączone – kliknij, aby je zamrozić (N)">🍔</button><button id="bPhoto" title="Zdjęcie">📸</button><button id="bMute" title="Dźwięk">🔊</button><button id="bSave" title="Zapisz">💾</button><button id="bHelp" title="Pomoc">❓</button></div>
   </div>
   <div id="actionQ"><span id="actLabel"></span><div class="pbar"><i id="actProg"></i></div><button id="actCancel" title="Przerwij">✖</button></div>
   <div id="dateBox"></div>
@@ -43,7 +43,7 @@
     <button id="bJob"><span>💼</span>Kariera</button>
     <button id="bPhone"><span>📱</span>Telefon</button>
     <button id="bMap"><span>🗺️</span>Mapa</button>
-    <button id="bCam"><span>🎥</span>Kamera</button>
+    <button id="bCam"><span>🎥</span>Kamera</button><button id="bWalls"><span>🧱</span>Ściany</button>
   </div>
   <div id="touch">
     <button data-key="ArrowUp">▲</button><button data-key="ArrowLeft">◀</button><button data-key="ArrowDown">▼</button><button data-key="ArrowRight">▶</button>
@@ -69,9 +69,11 @@
 
 <div id="startChoice">
   <div class="mbox">
-    <h2>Jak zaczynasz życie w Malinowych Wzgórzach?</h2>
+    <h2>Jak zaczynasz życie w Kociej Krainie?</h2>
     <div class="choices">
-      <button data-start="starter"><span>🏡</span><b>Gotowy, urządzony domek</b><small>Nowoczesne wnętrze w trendach 2026 (szałwia, trawertyn, bouclé). 9 000 zł na start.</small></button>
+      <button data-start="house0"><span>🏡</span><b>Nowoczesny parterowy</b><small>Sypialnia, łazienka z wanną, kuchnia z wyspą, salon i kącik do pracy. 9 000 zł.</small></button>
+      <button data-start="house1"><span>🐈‍⬛</span><b>Kocie Gniazdko</b><small>Przytulne studio pełne kocich gadżetów. 15 000 zł.</small></button>
+      <button data-start="house2"><span>🏘️</span><b>Duży dom rodzinny</b><small>2 sypialnie (pokój dziecka), gabinet, wielki salon z kuchnią. 4 000 zł.</small></button>
       <button data-start="empty"><span>🏗️</span><b>Pusta działka</b><small>Zbuduj i urządź wszystko sama. 42 000 zł na start.</small></button>
     </div>
   </div>
@@ -79,8 +81,8 @@
 
 <div id="title" class="on">
   <div class="tbox">
-    <div class="tlogo">🍓</div>
-    <h1>Malinowe Wzgórza</h1>
+    <div class="tlogo">🐾</div>
+    <h1>Kocia Kraina</h1>
     <p>Symulator życia · Izabela przeprowadza się do miasteczka z kotami Peją i Kocinem</p>
     <div class="tbtns"><button id="tContinue" class="btn primary">▶ Kontynuuj</button><button id="tNew" class="btn">✨ Nowa gra</button></div>
     <p class="dim">Strzałki / WASD – chodzenie · V – kamera z góry / 3. osoba · klik – interakcje</p>

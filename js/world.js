@@ -14,7 +14,7 @@ export const walls = new Map();   // klucz -> ściana
 export const floors = new Map();  // "i,j" -> styl
 export const objects = [];        // meble
 let uidSeq = 1;
-export const world = { group: null, wallGroup: null, floorGroup: null, objGroup: null, wallsDown: false, dirtyWalls: true, dirtyFloors: true };
+export const world = { group: null, wallGroup: null, floorGroup: null, objGroup: null, wallsDown: false, wallMode: 'auto', wallLevel: 0, dirtyWalls: true, dirtyFloors: true };
 
 export const inBounds = (i, j) => i >= 0 && j >= 0 && i < W && j < H;
 export const inLot = (i, j) => i >= LOT.x0 && i < LOT.x1 && j >= LOT.z0 && j < LOT.z1;
@@ -95,8 +95,8 @@ const wallGeo = new THREE.BoxGeometry(1 + WT * 0.6, 1, WT); wallGeo.translate(0,
 function buildWalls() {
   const g = world.wallGroup; while (g.children.length) { const c = g.children.pop(); if (c.isInstancedMesh) c.dispose(); }
   const groups = new Map();
-  const low = world.wallsDown;
-  const hScale = low ? 0.45 : 1;
+  const low = world.wallLevel > 0;
+  const hScale = [1, .45, .07][world.wallLevel] || 1;
   const m4 = new THREE.Matrix4(), q = new THREE.Quaternion(), up = new THREE.Vector3(0, 1, 0);
   const extra = [];
   for (const w of walls.values()) {
@@ -129,7 +129,7 @@ function buildWalls() {
       if (!low) k.slab(1, .06, WT + .04, '#5a3b28', 0, 2.12, 0);
       const fr = k.build(); fr.position.set(x, 0, z); fr.rotation.y = w.o === 'h' ? 0 : Math.PI / 2; grp.add(fr);
     } else if (w.kind === 'window') {
-      piece(0, low ? .45 * WH * .35 : .9);
+      piece(0, low ? hScale * WH * .35 : .9);
       if (!low) {
         piece(2.1, WH - 2.1);
         const glass = new THREE.Mesh(new THREE.BoxGeometry(1, 1.2, .02), MATS.glass); glass.position.set(x, 1.5, z); glass.rotation.y = w.o === 'h' ? 0 : Math.PI / 2; grp.add(glass);
@@ -158,7 +158,10 @@ function buildFloors() {
   world.dirtyFloors = false;
 }
 export function updateWorld() { if (world.dirtyWalls) buildWalls(); if (world.dirtyFloors) buildFloors(); }
-export function setWallsDown(v) { if (world.wallsDown !== v) { world.wallsDown = v; world.dirtyWalls = true; } }
+export function setWallsDown(v) {
+  const m = world.wallMode; const lvl = m === 'auto' ? (v ? 1 : 0) : m === 'up' ? 0 : m === 'cut' ? 1 : 2;
+  if (world.wallLevel !== lvl) { world.wallLevel = lvl; world.wallsDown = lvl > 0; world.dirtyWalls = true; }
+}
 
 // ---------------- MEBLE ----------------
 export function footprint(def, i, j, rot) {
@@ -302,4 +305,23 @@ export function loadLot(d) {
   d.fs.forEach(([k, s]) => floors.set(k, s));
   d.os.forEach(([id, i, j, rot, color]) => FURN[id] && placeObject(id, i, j, rot, color, 'player'));
   world.dirtyWalls = world.dirtyFloors = true;
+}
+
+// Wszystkie dostępne miejsca podejścia do mebla (komórki przylegające, bez ściany pomiędzy), posortowane: najpierw front
+export function approachSpots(o) {
+  const out = []; const f = frontDir(o.rot); const pref = useSpot(o);
+  const cellSet = new Set(o.cells.map(c => c[0] + ',' + c[1]));
+  const seen = new Set();
+  for (const [a, b] of o.cells) for (const [da, db] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) {
+    const i = a + da, j = b + db, key = i + ',' + j;
+    if (cellSet.has(key) || seen.has(key) || isBlocked(i, j)) continue;
+    const ek = da === 1 ? eKey('v', a + 1, b) : da === -1 ? eKey('v', a, b) : db === 1 ? eKey('h', a, b + 1) : eKey('h', a, b);
+    if (walls.has(ek) && walls.get(ek).kind !== 'door') continue;
+    seen.add(key);
+    const x = i + .5, z = j + .5;
+    const front = (da === f.x && db === f.z) ? 0 : (da === -f.x && db === -f.z) ? 2 : 1;
+    out.push({ x, z, score: front * 10 + Math.hypot(x - pref.x, z - pref.z), faceTo: { x: a + .5, z: b + .5 } });
+  }
+  out.sort((p, q) => p.score - q.score);
+  return out;
 }

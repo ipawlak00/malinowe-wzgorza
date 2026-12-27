@@ -1,3 +1,4 @@
+import { HOUSES } from './starter.js';
 import * as THREE from 'three';
 import { G, bus, fmtMoney } from './state.js';
 import { FLOORS, WALLS, floorById, wallById } from './data.js';
@@ -280,7 +281,12 @@ export function renderPanel() {
   panel.querySelectorAll('[data-furn]').forEach(b => b.onclick = () => { if (B.ghost) { scene.remove(B.ghost); B.ghost = null; } B.furn = b.dataset.furn; B.color = FURN[B.furn].colors?.[0]; renderPanel(); });
   panel.querySelectorAll('[data-color]').forEach(b => b.onclick = () => { B.color = b.dataset.color; if (B.ghost) { scene.remove(B.ghost); B.ghost = null; } renderPanel(); });
   panel.querySelector('[data-act=undo]').onclick = undo;
-  panel.querySelector('[data-act=template]').onclick = () => { if (confirm('Postawić gotowy, umeblowany domek startowy? Obecna zabudowa działki zostanie zastąpiona (koszt 25 000 zł, zwrot za obecne meble).')) { snapshot(); bus.emit('starterHouse', true); } };
+  panel.querySelector('[data-act=template]').onclick = () => {
+    const box = document.createElement('div'); box.className = 'housePick';
+    box.innerHTML = '<b>Wybierz gotowy dom</b> (25 000 zł, zwrot 75% za obecne meble):' + HOUSES.map((h, i) => `<button class="btn" data-h="${i}">${['🏡', '🐈‍⬛', '🏘️'][i]} ${h.name}<small>${h.desc}</small></button>`).join('') + '<button class="btn" data-h="x">Anuluj</button>';
+    document.body.appendChild(box);
+    box.querySelectorAll('[data-h]').forEach(b => b.onclick = () => { box.remove(); if (b.dataset.h !== 'x') { snapshot(); bus.emit('starterHouse', true, +b.dataset.h); } });
+  };
 }
 function floorSw() {
   return `<div class="swatches">` + FLOORS.map(f => `<div class="sw ${B.floor === f[0] ? 'on' : ''}" data-floor="${f[0]}" title="${f[1]} – ${f[4]} zł/m²"><img src="${swatchURL('f', f[0])}"><span>${f[1]}</span></div>`).join('') + '</div>';

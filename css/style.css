@@ -206,3 +206,13 @@ body.building #buildPanel { display: flex; }
   #casPanel { width: calc(100vw - 20px); top: auto; height: 55vh; }
   .choices { grid-template-columns: 1fr; } #buildPanel { bottom: 10px; }
 }
+#bNeeds.on { background: #d8efff; box-shadow: 0 0 0 2px #7cc4ff inset; }
+body.needs-frozen #needs { opacity: .45; filter: grayscale(.6); }
+body.needs-frozen #needs::after { content: '🧊 Potrzeby zamrożone (N)'; display: block; font-size: 12px; color: #3a7cb8; margin-top: 4px; }
+#loading { margin: 14px auto 4px; width: min(360px, 80%); text-align: center; font-size: 14px; color: #6b4a52; }
+#loading .lbar { height: 10px; border-radius: 6px; background: #f1e2e6; overflow: hidden; margin-bottom: 6px; }
+#loading .lbar i { display: block; height: 100%; width: 0; background: linear-gradient(90deg, #e05a7a, #f0a35e); transition: width .2s; }
+.housePick { position: fixed; left: 50%; top: 50%; transform: translate(-50%, -50%); z-index: 60; background: #fffaf5; border-radius: 18px; padding: 18px; box-shadow: 0 20px 60px #0005; display: flex; flex-direction: column; gap: 8px; width: min(440px, 92vw); }
+.housePick .btn { text-align: left; } .housePick small { display: block; opacity: .7; font-size: 12px; margin-top: 2px; }
+#crosshair { position: fixed; left: 50%; top: 50%; transform: translate(-50%, -50%); font: 600 22px/1 sans-serif; color: #fff; text-shadow: 0 0 3px #000a; pointer-events: none; z-index: 5; display: none; }
+body.mlook #crosshair { display: block; }

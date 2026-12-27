@@ -6,11 +6,11 @@ import { G, rand } from './state.js';
 
 export const PLACES = {
   home: { name: 'Dom', x0: LOT.x0, z0: LOT.z0, x1: LOT.x1, z1: LOT.z1, entry: { x: 23, z: 41.5 } },
-  office: { name: 'NimbusSoft (biuro)', x0: 74, z0: 10, x1: 104, z1: 36, entry: { x: 89, z: 37.5 } },
+  office: { name: 'Randstad (biuro)', x0: 74, z0: 10, x1: 104, z1: 36, entry: { x: 89, z: 37.5 } },
   cafe: { name: 'Kawiarnia „Kawa i Kot”', x0: 70, z0: 56, x1: 84, z1: 68, entry: { x: 77, z: 54.5 } },
   neon: { name: 'Klub „Neon”', x0: 88, z0: 56, x1: 104, z1: 72, entry: { x: 96, z: 54.5 } },
   plaza: { name: 'Rynek z fontanną', x0: 38, z0: 56, x1: 56, z1: 72, entry: { x: 47, z: 58 } },
-  park: { name: 'Park Malinowy', x0: 110, z0: 56, x1: 146, z1: 114, entry: { x: 118, z: 60 } },
+  park: { name: 'Park Kocimiętkowy', x0: 110, z0: 56, x1: 146, z1: 114, entry: { x: 118, z: 60 } },
 };
 export const HOMES = []; // domy NPC: {x,z (drzwi), name}
 export const SPOTS = { hang: [], dance: [], gazebo: { x: 128, z: 100 } };
@@ -182,16 +182,16 @@ export function buildTown(scene) {
   scene.add(gz.build()); sign(scene, 'Altana ślubna', 128, 5, 100, { bg: '#a9b99a', size: 50 });
   // budynki
   office(); cafe(); neon();
-  sign(scene, 'NimbusSoft', 89, 4.2, 37.5, { bg: '#2a4d9b' });
+  sign(scene, 'randstad · workstream ai', 89, 4.2, 37.5, { bg: '#2175d9' });
   sign(scene, 'Kawa i Kot', 77, 4, 55, { bg: '#1f5a3d' });
   sign(scene, '✦ NEON ✦', 96, 4, 55, { bg: '#1a1030', fg: '#ff5fd2' });
-  sign(scene, 'Park Malinowy', 118, 3.5, 57, { bg: '#4d7f3b' });
+  sign(scene, 'Park Kocimiętkowy', 118, 3.5, 57, { bg: '#4d7f3b' });
   sign(scene, 'Rynek', 47, 4.5, 64, { bg: '#c0643f' });
   // dachy budynków publicznych (widoczne tylko z daleka) – płaskie gzymsy
   // domy sąsiadów
   const cols = ['#f2efe8', '#efc7cd', '#cfe3ee', '#f2e1a2', '#a9b99a', '#e3d3bb', '#c3b5df', '#f6dccb'];
   const roofs = ['#8e1b2e', '#3b3d42', '#6a4630', '#2a4d9b', '#c0643f'];
-  const names = ['ul. Malinowa 2', 'ul. Malinowa 4', 'ul. Malinowa 6', 'ul. Malinowa 8', 'ul. Lipowa 1', 'ul. Lipowa 3', 'ul. Lipowa 5', 'ul. Lipowa 7', 'ul. Słoneczna 1', 'ul. Słoneczna 3', 'ul. Słoneczna 5', 'ul. Słoneczna 7', 'ul. Kwiatowa 2', 'ul. Kwiatowa 4', 'ul. Kwiatowa 6', 'ul. Kwiatowa 8', 'ul. Parkowa 1', 'ul. Parkowa 3', 'ul. Parkowa 5', 'ul. Parkowa 7'];
+  const names = ['ul. Mruczkowa 2', 'ul. Mruczkowa 4', 'ul. Mruczkowa 6', 'ul. Mruczkowa 8', 'ul. Lipowa 1', 'ul. Lipowa 3', 'ul. Lipowa 5', 'ul. Lipowa 7', 'ul. Słoneczna 1', 'ul. Słoneczna 3', 'ul. Słoneczna 5', 'ul. Słoneczna 7', 'ul. Kwiatowa 2', 'ul. Kwiatowa 4', 'ul. Kwiatowa 6', 'ul. Kwiatowa 8', 'ul. Parkowa 1', 'ul. Parkowa 3', 'ul. Parkowa 5', 'ul. Parkowa 7'];
   let n = 0;
   for (const x of [4, 15, 26]) for (const z of [56, 70, 84, 98]) house(scene, x, z, 8, 7, cols[n % 8], roofs[n % 5], 'n', names[n++ % names.length]);
   for (const x of [110, 122, 134]) for (const z of [10, 26]) house(scene, x, z, 9, 7, cols[n % 8], roofs[n % 5], 's', names[n++ % names.length]);

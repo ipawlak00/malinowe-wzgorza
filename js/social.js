@@ -20,7 +20,7 @@ export const INTERACTIONS = [
   // PRZYJAZNE
   { id: 'introduce', cat: 'friendly', label: 'Przedstaw się', icon: '👋', base: .92, f: [8, -2], r: [0, 0], pose: 'wave', req: (r) => R(!r.met, 'Już się znacie'),
     p: ['Cześć! Jestem {p}, dopiero co się tu przeprowadziłam.', 'Hej, jestem {p}! Mieszkam w tym domu z dwoma kotami.', 'Dzień dobry! {p}, nowa sąsiadka 😊'],
-    ok: ['Miło mi! {n}. Witaj w Malinowych Wzgórzach!', 'O, nowa twarz! Jestem {n}. Fajnie, że jesteś!', 'Cześć {p}! {n}, mieszkam tu od lat. Pokażę Ci najlepszą kawę w mieście.'],
+    ok: ['Miło mi! {n}. Witaj w Kociej Krainie!', 'O, nowa twarz! Jestem {n}. Fajnie, że jesteś!', 'Cześć {p}! {n}, mieszkam tu od lat. Pokażę Ci najlepszą kawę w mieście.'],
     no: ['Mhm. {n}. Spieszę się trochę.', 'Aha, cześć… {n}.'], after: (n) => { n.rel.met = true; } },
   { id: 'greet', cat: 'friendly', label: 'Przywitaj się', icon: '🙋‍♀️', base: .9, f: [3, -1], r: [0, 0], pose: 'wave', req: r => R(r.met, 'Najpierw się przedstaw'),
     p: ['Hej {n}!', 'Cześć {n}, co słychać?', 'Siemka {n}! 👋'], ok: ['Hej {p}! Dobrze Cię widzieć!', 'Cześć! Wszystko super, a u Ciebie?', 'O, {p}! Hejka!'], no: ['…cześć.', 'Mhm, hej.'] },
@@ -40,7 +40,7 @@ export const INTERACTIONS = [
   { id: 'askTraits', cat: 'friendly', label: 'Poznaj charakter', icon: '🔍', base: .7, fw: .005, f: [5, -2], r: [0, 0], pose: 'talk', req: r => R(r.friend > 10, 'Potrzeba przyjaźni > 10'),
     p: ['Jaki jesteś, tak naprawdę?', 'Opowiedz mi coś o sobie.'], ok: ['Wiesz, chyba jestem {trait}.', 'Przyjaciele mówią, że jestem {trait}.'], no: ['Hmm, za wcześnie na takie zwierzenia.'], after: (n, ok) => { if (ok) revealTrait(n); } },
   { id: 'gossip', cat: 'friendly', label: 'Poplotkuj', icon: '🗣️', base: .7, fw: .004, f: [7, -4], r: [0, 0], pose: 'talk', req: r => R(r.friend > 20, 'Przyjaźń > 20'), trait: { plotkarz: .3, dobry: -.15 },
-    p: ['Słyszałeś(-aś), że ktoś z NimbusSoft chodzi na randki z barmanką z Neonu?', 'Podobno Marek w weekend tańczył na rynku!', 'Wiesz, kto ostatnio kupił lodówkę retro w kolorze mięty?'], ok: ['NIE MÓW! Opowiadaj!', 'Hahah, wiedziałam!', 'Ooo, ciekawe… 👀'], no: ['Nie lubię plotek.', 'To nie moja sprawa.'] },
+    p: ['Słyszałeś(-aś), że ktoś z Randstad chodzi na randki z barmanką z Neonu?', 'Podobno Marek w weekend tańczył na rynku!', 'Wiesz, kto ostatnio kupił lodówkę retro w kolorze mięty?'], ok: ['NIE MÓW! Opowiadaj!', 'Hahah, wiedziałam!', 'Ooo, ciekawe… 👀'], no: ['Nie lubię plotek.', 'To nie moja sprawa.'] },
   { id: 'highfive', cat: 'friendly', label: 'Przybij piątkę', icon: '🙏', base: .85, fw: .003, f: [5, -3], r: [0, 0], pose: 'wave', req: r => R(r.friend > 10, 'Przyjaźń > 10'), p: ['Piąteczka! ✋'], ok: ['✋ Jeee!', 'Bum! ✋'], no: ['*zostawia Cię z ręką w powietrzu*'] },
   { id: 'hug', cat: 'friendly', label: 'Przytul przyjacielsko', icon: '🤗', base: .7, fw: .006, rw: .003, f: [8, -5], r: [2, -2], pose: 'hug', npcPose: 'hug', req: r => R(r.friend > 25 || isPartner(r), 'Przyjaźń > 25'), p: ['Chodź, uściśnij mnie!'], ok: ['*przytula mocno* 🤗', 'Aww, potrzebowałem(-am) tego.'], no: ['Ej, za blisko…', '*odsuwa się*'] },
   { id: 'deepTalk', cat: 'friendly', label: 'Zwierz się', icon: '🫶', base: .65, fw: .006, f: [12, -5], r: [2, 0], pose: 'talk', req: r => R(r.friend > 40, 'Przyjaźń > 40'),
@@ -364,24 +364,52 @@ function bedScene(n, baby) {
   const P = G.player; const bed = objects.find(o => o.owner === 'player' && o.def.double);
   endSocial(); n.busy = true; n.follow = false;
   const s = useSpot(bed);
+  n.walkTo(s.x + .6, s.z, 0);
   P.walkTo(s.x, s.z, 0, () => {
-    fade(baby ? '❤️ 👶 ❤️<br><small>Zakochani znikają pod kołdrą…</small>' : '❤️ 🔥 ❤️<br><small>Romantyczna noc…</small>', 2600, () => {
-      G.minutes += 60;
-      P.needs.fun = Math.min(100, P.needs.fun + 40); P.needs.social = 100; P.needs.energy = Math.max(0, P.needs.energy - 10);
-      n.rel.romance = clamp(n.rel.romance + 10, -100, 100);
-      P.addMoodlet('woohoo', 'W siódmym niebie', '😍', 25, 480);
-      n.busy = false; n.stateUntil = 0; n.setPos(s.x + .8, s.z); P.setPos(s.x, s.z);
-      if (baby) {
-        if (Math.random() < .65 && !P.preg) { P.preg = { start: G.minutes, known: false, father: n.id }; notify('Coś wisi w powietrzu… 🍼', '✨'); }
-        else notify('Tym razem się nie udało. Spróbujcie ponownie! ❤️', '🍼');
-      }
-    });
+    // oboje wskakują pod kołdrę – kołdra się rusza, lecą serduszka (jak w Simsach)
+    const f = frontDir(bed.rot); const lat = { x: -f.z, z: f.x }; const face = Math.atan2(f.x, f.z);
+    P.cancelAction(); P.path = null; n.path = null;
+    P.setPos(bed.cx + lat.x * .35, bed.cz + lat.z * .35); n.setPos(bed.cx - lat.x * .35, bed.cz - lat.z * .35);
+    P.tyaw = P.yaw = n.tyaw = n.yaw = face; P.pose = n.pose = 'lie'; P.y = n.y = -.05;
+    const odd = bed.rot % 2; const bw = odd ? bed.def.d : bed.def.w, bd = odd ? bed.def.w : bed.def.d;
+    const quilt = new THREE.Mesh(new THREE.SphereGeometry(.5, 28, 14, 0, Math.PI * 2, 0, Math.PI / 2),
+      new THREE.MeshStandardMaterial({ color: bed.color && bed.color.startsWith('#') ? bed.color : '#f0c4cc', roughness: .95 }));
+    quilt.castShadow = true; quilt.receiveShadow = true;
+    const base = new THREE.Group(); base.position.set(bed.cx + f.x * .25, .5, bed.cz + f.z * .25); base.rotation.y = bed.rot * Math.PI / 2; base.add(quilt);
+    quilt.scale.set(bw * .95, .5, bd * .78); G.scene.add(base);
+    const hideT = setTimeout(() => { P.h.root.visible = false; n.h.root.visible = false; }, 350);
+    let t = 0; const lines = ['💕', '❤️', '😘', '🔥', '💞', '✨'];
+    say(P, baby ? 'Chodź tu… 👶❤️' : 'Chodź tu… 😏', 2);
+    const iv = setInterval(() => {
+      t += .05;
+      quilt.scale.y = .5 + Math.abs(Math.sin(t * 7)) * .16 + Math.sin(t * 13) * .03;
+      quilt.rotation.z = Math.sin(t * 5.3) * .07; quilt.rotation.x = Math.sin(t * 4.1) * .05;
+      quilt.position.y = Math.abs(Math.sin(t * 7)) * .04;
+      if (Math.random() < .12) floatIcon(Math.random() < .5 ? P : n, pick(lines));
+    }, 50);
+    setTimeout(() => {
+      clearInterval(iv); clearTimeout(hideT);
+      fade(baby ? '❤️ 👶 ❤️<br><small>Bara-bara pod kołdrą…</small>' : '❤️ 🔥 ❤️<br><small>Romantyczna chwila pod kołdrą…</small>', 2200, () => {
+        G.scene.remove(base); quilt.geometry.dispose();
+        P.h.root.visible = true; n.h.root.visible = true; P.pose = n.pose = 'idle'; P.y = n.y = 0;
+        G.minutes += 60;
+        P.needs.fun = Math.min(100, P.needs.fun + 40); P.needs.social = 100; P.needs.energy = Math.max(0, P.needs.energy - 10);
+        n.rel.romance = clamp(n.rel.romance + 10, -100, 100);
+        P.addMoodlet('woohoo', 'W siódmym niebie', '😍', 25, 480);
+        n.busy = false; n.stateUntil = 0; n.setPos(s.x + .8, s.z); P.setPos(s.x, s.z);
+        say(n, pick(['To było cudowne… ❤️', 'Kocham Cię 💕', 'Wow… 😍']), 3);
+        if (baby) {
+          if (Math.random() < .65 && !P.preg) { P.preg = { start: G.minutes, known: false, father: n.id }; notify('Coś wisi w powietrzu… 🍼', '✨'); }
+          else notify('Tym razem się nie udało. Spróbujcie ponownie! ❤️', '🍼');
+        }
+      });
+    }, 5500);
   });
 }
 function wedding(n) {
   endSocial();
   const P = G.player;
-  fade('💒 Ślub w altanie Parku Malinowego 💒<br><small>Wszyscy przyjaciele się zebrali…</small>', 2600, () => {
+  fade('💒 Ślub w altanie Parku Kocimiętkowego 💒<br><small>Wszyscy przyjaciele się zebrali…</small>', 2600, () => {
     const g = SPOTS.gazebo; P.setPos(g.x, g.z - .6); n.setPos(g.x, g.z + .6); n.follow = false; n.busy = true;
     P.face(n.pos.x, n.pos.z); n.face(P.pos.x, P.pos.z); P.pose = 'kiss'; n.pose = 'kiss';
     G.npcs.filter(o => o !== n && o.rel.friend > 10).slice(0, 8).forEach((o, i) => { o.setHidden(false); o.path = null; o.setPos(g.x - 3 + (i % 4) * 2, g.z + 4.5 + Math.floor(i / 4)); o.face(g.x, g.z); o.pose = 'wave'; o.stateUntil = G.minutes + 60; });

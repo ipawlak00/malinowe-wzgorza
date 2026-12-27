@@ -24,8 +24,10 @@ export function initHUD() {
   btn('#bPhone', openPhone);
   btn('#bMap', openMap);
   btn('#bCam', () => bus.emit('toggleView'));
+  btn('#bWalls', () => bus.emit('cycleWalls'));
   btn('#bSave', () => bus.emit('save', true));
   btn('#bHelp', openHelp);
+  btn('#bNeeds', toggleNeeds); syncNeedsBtn();
   btn('#bPhoto', () => bus.emit('photo'));
   btn('#bMute', () => { G.mute = !G.mute; $('#bMute').textContent = G.mute ? '🔇' : '🔊'; });
   $('#actCancel').onclick = () => { G.player.cancelAction(); G.player.stopWalk(); };
@@ -43,7 +45,7 @@ export function updateHUD(dt) {
   mood.title = 'Nastrój: ' + Math.round(m);
   $('#moodBar').style.width = (m + 100) / 2 + '%'; $('#moodBar').style.background = m > 20 ? '#6fcf7f' : m > -20 ? '#f2c14e' : '#ef6a5b';
   $('#pname').textContent = P.name + (P.preg?.known ? ' 🤰' : '');
-  $('#pjob').textContent = LEVELS[P.job.level][0] + ' · NimbusSoft';
+  $('#pjob').textContent = LEVELS[P.job.level][0] + ' · Randstad · Workstream AI';
   const a = P.action; const q = $('#actionQ');
   if (a || P.pendingLabel) { q.style.display = 'flex'; $('#actLabel').textContent = (a ? (a.icon || '⏳') + ' ' + a.label : '🚶 ' + P.pendingLabel); $('#actProg').style.width = a ? (a.until ? 50 + Math.sin(performance.now() / 500) * 10 : Math.min(100, a.elapsed / a.dur * 100)) + '%' : '0%'; }
   else q.style.display = 'none';
@@ -133,7 +135,7 @@ function openRelationships() {
 function openCareer() {
   const P = G.player, j = P.job; const pr = PROJECTS[j.project % PROJECTS.length];
   const phase = Math.min(4, Math.floor(j.progress / 25));
-  let h = `<div class="career"><div class="big">💼 ${LEVELS[j.level][0]}</div><div>NimbusSoft · budowanie aplikacji · pn–pt 9:00–17:00 · <b>${fmtMoney(salary())}/dzień</b></div>
+  let h = `<div class="career"><div class="big">💼 ${LEVELS[j.level][0]}</div><div>Randstad · budowanie aplikacji · pn–pt 9:00–17:00 · <b>${fmtMoney(salary())}/dzień</b></div>
   <div class="rrow">Wydajność dziś ${bar(j.perf, '#6fcf7f')}<span>${Math.round(j.perf)}</span></div>
   <div class="rrow">Do awansu <div class="pbar"><i style="width:${clamp(j.promo, 0, 100)}%"></i></div><span>${Math.round(clamp(j.promo, 0, 100))}%</span></div>
   <h4>${pr.icon} Aktualny projekt: ${pr.name}</h4><div class="phases">${PHASES.map((p, i) => `<span class="${i < phase ? 'done' : i === phase ? 'cur' : ''}">${p}</span>`).join('')}</div>
@@ -209,14 +211,14 @@ function openHelp() {
   <h4>🎮 Sterowanie</h4><ul>
   <li><b>Strzałki / WASD</b> – chodzenie Izabelą (Shift = bieg)</li>
   <li><b>V</b> lub 🎥 – przełącz widok: <b>z góry</b> ⇄ <b>trzecia osoba</b> (jak w Minecraft)</li>
-  <li>W widoku 3. osoby: <b>←/→</b> obraca, <b>A/D</b> krok w bok, przeciąganie myszą rozgląda się</li>
+  <li>W widoku 3. osoby <b>kamera podąża za myszką</b>: kliknij w grę, celownik + klik = interakcja, <b>Esc</b> = kursor. <b>M</b> wyłącza/włącza tryb myszki. <b>←/→</b> obraca, <b>A/D</b> krok w bok</li><li><b>H</b> lub 🧱 – ściany: automatycznie / w górze / do połowy / <b>na sam dół</b></li><li><b>N</b> lub 🍔 – zamroź potrzeby (tryb zwiedzania)</li>
   <li>W widoku z góry: <b>Q/R</b> (lub prawy przycisk myszy) obrót kamery, kółko = zoom, klik na ziemię = idź tam</li>
   <li><b>Kliknij</b> osobę, kota, mebel → menu interakcji. <b>E</b> lub <b>Spacja</b> – interakcja z najbliższą rzeczą</li>
   <li><b>1 2 3</b> – prędkość czasu, <b>P / 0</b> – pauza, <b>B</b> – tryb budowania, <b>C</b> – wygląd</li></ul>
   <h4>❤️ Życie</h4><ul><li>Dbaj o potrzeby: jedzenie (lodówka), sen (łóżko), higiena (prysznic), toaleta, zabawa i towarzystwo.</li>
   <li>Poznawaj ludzi: przedstaw się, pogadaj o tematach, które lubią (odkrywasz je w rozmowie), flirtuj, całuj, chodźcie na randki, zaręczyny, ślub w altanie, dziecko 👶. Możesz też pisać z każdym na czacie!</li>
   <li>Peja i Kocin potrzebują jedzenia (lodówka → Nakarm koty, miski), zabawy i czułości. Peję trzeba czesać!</li>
-  <li>Praca w NimbusSoft pn–pt 9–17: idź do biura albo pracuj zdalnie. Buduj aplikacje, zbieraj premie i awanse.</li></ul>
+  <li>Praca w Randstad pn–pt 9–17: idź do biura albo pracuj zdalnie. Buduj aplikacje, zbieraj premie i awanse.</li></ul>
   <h4>🔨 Budowanie</h4><ul><li><b>Pokój</b> – przeciągnij prostokąt: od razu ściany i podłoga. Potem <b>Drzwi</b>!</li>
   <li><b>Farba</b> – klik na ścianę, Shift+klik = cały pokój. <b>Podłoga</b> – prostokąt lub Shift+klik = pokój.</li>
   <li><b>Meble</b> – wybierz, R obraca, klik stawia. <b>Ctrl+Z</b> cofa. „Gotowy dom” stawia urządzony domek.</li></ul>
@@ -297,3 +299,16 @@ export function minigame(kind) {
   function end() { el.classList.remove('on'); el.innerHTML = ''; G.paused = false; bus.emit('speed'); minigameResult(kind, score); }
 }
 bus.on('minigame', minigame);
+
+export function syncNeedsBtn() {
+  const b = document.querySelector('#bNeeds'); if (!b) return;
+  b.textContent = G.freezeNeeds ? '🧊' : '🍔';
+  b.classList.toggle('on', !!G.freezeNeeds);
+  b.title = G.freezeNeeds ? 'Potrzeby zamrożone – tryb zwiedzania (kliknij lub N, aby włączyć)' : 'Potrzeby włączone – kliknij lub N, aby je zamrozić';
+  document.body.classList.toggle('needs-frozen', !!G.freezeNeeds);
+}
+export function toggleNeeds() {
+  G.freezeNeeds = !G.freezeNeeds; localStorage.setItem('mw-freeze-needs', G.freezeNeeds ? '1' : '0');
+  syncNeedsBtn();
+  notify(G.freezeNeeds ? 'Tryb zwiedzania: potrzeby zamrożone 🧊 – możesz spokojnie eksplorować!' : 'Potrzeby znowu działają 🍔', G.freezeNeeds ? '🧊' : '🍔');
+}

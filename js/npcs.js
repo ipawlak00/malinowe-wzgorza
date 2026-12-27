@@ -1,5 +1,5 @@
-// Mieszkańcy Malinowych Wzgórz
-// role: office (NimbusSoft 9-17), boss, barista (7-15), bartender/dj (19-2), trainer (park), free
+// Mieszkańcy Kociej Krainy
+// role: office (Randstad 9-17), boss, barista (7-15), bartender/dj (19-2), trainer (park), free
 export const TRAITS = {
   romantyk: { name: 'Romantyk', icon: '💘', desc: 'Uwielbia czułe gesty i komplementy.' },
   flirciarz: { name: 'Flirciarz', icon: '😏', desc: 'Łatwo wchodzi w flirt, ale szybko się nudzi.' },

@@ -1,7 +1,7 @@
 import * as THREE from 'three';
 import { G, bus, hour, isWorkday, rand, randi, pick, clamp, dayIndex } from './state.js';
-import { makeHuman, poseHuman, makeCat, poseCat } from './models.js';
-import { findPath, objects, useSpot, frontDir, inLot, LOT, isBlocked, canMoveTo, cellOf, floors } from './world.js';
+import { makeHuman, poseHuman, makeCat, poseCat, setBelly } from './models.js';
+import { findPath, objects, useSpot, frontDir, inLot, LOT, isBlocked, canMoveTo, cellOf, floors, approachSpots } from './world.js';
 import { PLACES, HOMES, SPOTS, placeAt } from './town.js';
 import { say, notify, floatIcon } from './fx.js';
 import { NPC_DEFS, TRAITS } from './npcs.js';
@@ -68,9 +68,9 @@ export class Player extends Person {
     this.outfits = [];
   }
   applyBelly() {
-    if (!this.h) return; const b = this.h.belly;
-    if (this.preg) { const p = clamp((G.minutes - this.preg.start) / (3 * 1440), 0, 1); b.visible = p > .12; b.scale.setScalar(.35 + p * .9); b.position.z = .03 + p * .07; }
-    else b.visible = false;
+    if (!this.h) return;
+    if (this.preg) { const p = clamp((G.minutes - this.preg.start) / (3 * 1440), 0, 1); setBelly(this.h, p > .12, p); }
+    else setBelly(this.h, false, 0);
   }
   mood() {
     let m = 0; for (const [k] of NEEDS) m += (this.needs[k] - 50) / 50 * 8;
@@ -114,11 +114,21 @@ export class Player extends Person {
       bus.emit('action');
     };
     if (go && Math.hypot(go.x - this.pos.x, go.z - this.pos.z) > .35) {
-      this.pendingLabel = act.label;
-      if (!this.walkTo(go.x, go.z, 0, ok => { this.pendingLabel = null; ok ? begin() : notify('Nie mogę tam dojść 😕', '🚧', 'bad'); })) {
-        // spróbuj podejść blisko
-        if (!this.walkTo(go.x, go.z, 1.2, ok => { this.pendingLabel = null; ok ? begin() : null; })) notify('Nie mogę tam dojść 😕', '🚧', 'bad');
+      // kandydaci: wskazane miejsce + wszystkie wolne pola wokół mebla
+      const cands = [go];
+      if (act.obj && act.obj.cells) for (const c of approachSpots(act.obj)) cands.push(c);
+      const here = act.obj && cands.slice(1).find(c => Math.hypot(c.x - this.pos.x, c.z - this.pos.z) < .4);
+      if (here) { if (!act.place && !act.faceTo) this.face(act.obj.cx, act.obj.cz); begin(); return; }
+      let ok = false;
+      for (const c of cands) {
+        if (isBlocked(cellOf(c.x), cellOf(c.z))) continue;
+        const path = findPath(this.pos.x, this.pos.z, c.x, c.z, 0);
+        if (!path) continue;
+        this.path = path; this.y = 0; this.pendingLabel = act.label;
+        this.onArrive = res => { this.pendingLabel = null; if (res) { if (!act.place && act.faceTo === undefined && act.obj) this.face(act.obj.cx, act.obj.cz); begin(); } };
+        ok = true; break;
       }
+      if (!ok) notify('Nie mogę tam dojść 😕 (mebel jest zastawiony)', '🚧', 'bad');
       bus.emit('action');
     } else begin();
   }
@@ -132,6 +142,7 @@ export class Player extends Person {
     if (done && this.action === a) { a.end?.(); if (this.action === a) this.cancelAction(); }
   }
   tickNeeds(dm) {
+    if (G.freezeNeeds) { for (const [k] of NEEDS) this.needs[k] = 100; this.moodlets = this.moodlets.filter(m => m.until > G.minutes && m.mood >= 0); return; }
     const busyRates = this.action?.rates || {};
     for (const [k] of NEEDS) {
       let d = DECAY[k];
